@@ -90,7 +90,7 @@ function toErrorKey(error: AuthError): AuthErrorKey {
     case "over_email_send_rate_limit":
       return "tooManyRequests";
     default:
-      console.error("[auth] unexpected Supabase error", error.code, error.message);
+      console.error("[auth] unexpected Supabase error", { code: error.code, status: error.status, message: error.message });
       return "generic";
   }
 }

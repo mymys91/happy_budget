@@ -12,7 +12,7 @@ Everything here uses free plans. You need three free accounts: GitHub (you have 
    [`supabase/migrations/20261124000000_profiles.sql`](../supabase/migrations/20261124000000_profiles.sql) and click **Run**.
    Run every later file in `supabase/migrations/` the same way, in name order.
 3. Open **Project Settings → API** and copy:
-   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL` (just `https://<ref>.supabase.co`, nothing after `.co`)
    - **anon public** key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
    The anon key is safe to put in the browser: the database privacy rules (Row Level Security) protect the data.
