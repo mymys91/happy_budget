@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { MonthSwitcher } from "@/components/budget/month-switcher";
+import { activeOfKind } from "@/lib/budget/categories";
+import { resolveMonth, shiftMonth } from "@/lib/budget/month";
+import { loadCategories, loadPlans, loadTransactions } from "@/lib/budget/queries";
+
+import { PageHeader } from "../page-header";
+import { PlanForm } from "./plan-form";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("plan");
+  return { title: t("title") };
+}
+
+export default async function PlanPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+  const month = resolveMonth((await searchParams).month);
+  const previous = shiftMonth(month, -1);
+  const t = await getTranslations("plan");
+
+  const [categories, plans, previousPlans, previousTransactions] = await Promise.all([
+    loadCategories(),
+    loadPlans(month),
+    loadPlans(previous),
+    loadTransactions(previous),
+  ]);
+
+  // Last month's real spending per category, shown as a hint next to each field.
+  const lastSpent: Record<string, number> = {};
+  for (const tx of previousTransactions) lastSpent[tx.category_id] = (lastSpent[tx.category_id] ?? 0) + tx.amount;
+
+  return (
+    <>
+      <PageHeader title={t("title")} subtitle={t("subtitle")}>
+        <MonthSwitcher month={month} basePath="/dashboard/plan" />
+      </PageHeader>
+      <PlanForm
+        key={month}
+        month={month}
+        categories={activeOfKind(categories, "expense")}
+        planned={Object.fromEntries(plans.map((p) => [p.category_id, p.amount]))}
+        lastSpent={lastSpent}
+        canCopyPrevious={plans.length === 0 && previousPlans.length > 0}
+      />
+    </>
+  );
+}

@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { ChartPie, ClipboardList, ReceiptText, Tags } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+const ITEMS = [
+  { href: "/dashboard", key: "overview", icon: ChartPie },
+  { href: "/dashboard/transactions", key: "transactions", icon: ReceiptText },
+  { href: "/dashboard/plan", key: "plan", icon: ClipboardList },
+  { href: "/dashboard/categories", key: "categories", icon: Tags },
+] as const;
+
+/** Tabs at the top on computers, a thumb-friendly bar at the bottom on phones. */
+export function DashboardNav() {
+  const t = useTranslations("dashboardNav");
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label={t("label")}
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:static md:border-0 md:bg-transparent md:pb-0"
+    >
+      <ul className="mx-auto grid max-w-5xl grid-cols-4 md:flex md:gap-2 md:px-4 md:pt-6">
+        {ITEMS.map(({ href, key, icon: Icon }) => {
+          const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex flex-col items-center gap-1 py-2 text-[11px] font-semibold transition-colors md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-sm",
+                  active
+                    ? "text-primary md:bg-primary md:text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground md:hover:bg-muted",
+                )}
+              >
+                <Icon className="size-5 md:size-4" />
+                {t(key)}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
