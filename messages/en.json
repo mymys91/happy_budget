@@ -157,19 +157,25 @@
   },
   "plan": {
     "title": "Monthly plan",
-    "subtitle": "How much do you want to spend in each category?",
+    "subtitle": "How much do you expect to earn, and how much do you want to spend per category?",
     "copyHint": "No plan for this month yet. Start from last month's plan?",
     "copy": "Copy last month",
     "lastMonth": "Last month: {amount}",
-    "total": "Total planned:",
     "save": "Save plan",
     "saving": "Saving...",
     "saved": "Saved!",
-    "manageCategories": "Categories"
+    "manageCategories": "Categories",
+    "incomeTitle": "Expected income",
+    "expenseTitle": "Spending plan",
+    "ofIncome": "{percent, number}% of income",
+    "plannedIncome": "Expected income",
+    "plannedExpense": "Planned spending",
+    "leftOver": "Left to save",
+    "overIncome": "You plan to spend more than you earn."
   },
   "categories": {
     "title": "Categories",
-    "subtitle": "Rename, hide or add your own categories.",
+    "subtitle": "Rename, change icons, hide, delete or add your own categories.",
     "expense": "Expenses",
     "income": "Income",
     "addTitle": "New category",
@@ -181,12 +187,14 @@
     "add": "Add category",
     "added": "Added!",
     "saving": "Saving...",
-    "rename": "Rename",
+    "rename": "Edit",
     "save": "Save",
     "cancel": "Cancel",
     "hide": "Hide",
     "show": "Show again",
-    "hidden": "hidden"
+    "hidden": "hidden",
+    "delete": "Delete",
+    "confirmDelete": "Delete the category \"{name}\"? Its plans and entries from this month on will be deleted too. Earlier months stay as they are."
   },
   "budgetErrors": {
     "invalidAmount": "Please enter an amount greater than 0.",

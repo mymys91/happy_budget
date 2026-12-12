@@ -2,69 +2,114 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Eye, EyeOff, Pencil, X } from "lucide-react";
+import { Eye, EyeOff, Pencil } from "lucide-react";
 
-import { renameCategory, setCategoryArchived } from "@/app/dashboard/actions";
+import { deleteCategory, setCategoryArchived, updateCategory } from "@/app/dashboard/actions";
 import { CategoryIcon, useCategoryLabel } from "@/components/budget/category-badge";
+import { ConfirmActionButton } from "@/components/budget/confirm-action-button";
+import { FormMessage } from "@/components/budget/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { ActionState } from "@/lib/action-helpers";
 import type { Category } from "@/lib/budget/types";
 import { cn } from "@/lib/utils";
+
+import { CategoryStylePicker } from "./style-picker";
 
 export function CategoryRow({ category }: { category: Category }) {
   const t = useTranslations("categories");
   const label = useCategoryLabel();
   const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(label(category));
+  const [state, setState] = useState<ActionState>({});
   const [isPending, startTransition] = useTransition();
+  const currentLabel = label(category);
 
-  function save() {
+  function save(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
     startTransition(async () => {
-      const result = await renameCategory(category.id, name);
+      const result = await updateCategory({
+        id: category.id,
+        // Unchanged name: keep it as is, so built-in names still switch language.
+        name: name === currentLabel ? null : name,
+        icon: String(data.get("icon")),
+        color: String(data.get("color")),
+      });
+      setState(result);
       if (result.ok) setEditing(false);
     });
   }
 
   return (
-    <li className={cn("flex items-center gap-3 py-2.5", category.archived && "opacity-50")}>
-      <CategoryIcon category={category} />
-      {editing ? (
+    <li className="py-2.5">
+      <div className={cn("flex items-center gap-2", category.archived && "opacity-50")}>
+        <CategoryIcon category={category} />
+        <span className="ml-1 min-w-0 flex-1 truncate text-sm font-semibold">
+          {currentLabel}
+          {category.archived && <span className="ml-2 text-xs font-normal text-muted-foreground">({t("hidden")})</span>}
+        </span>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className="size-8"
+          onClick={() => setEditing((v) => !v)}
+          aria-label={t("rename")}
+          title={t("rename")}
+          aria-expanded={editing}
+        >
+          <Pencil />
+        </Button>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className="size-8"
+          disabled={isPending}
+          onClick={() => startTransition(async () => void (await setCategoryArchived(category.id, !category.archived)))}
+          aria-label={category.archived ? t("show") : t("hide")}
+          title={category.archived ? t("show") : t("hide")}
+        >
+          {category.archived ? <Eye /> : <EyeOff />}
+        </Button>
+        <ConfirmActionButton
+          icon="trash"
+          label={t("delete")}
+          confirmText={t("confirmDelete", { name: currentLabel })}
+          action={async () => setState(await deleteCategory(category.id))}
+        />
+      </div>
+
+      {!editing && state.error && (
+        <div className="mt-2">
+          <FormMessage state={state} />
+        </div>
+      )}
+
+      {editing && (
         <form
-          className="flex flex-1 items-center gap-2"
+          className="mt-3 flex flex-col gap-4 rounded-2xl bg-muted/60 p-4"
           onSubmit={(e) => {
             e.preventDefault();
-            save();
+            save(e.currentTarget);
           }}
         >
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus aria-label={t("name")} />
-          <Button type="submit" size="icon" variant="ghost" disabled={isPending} aria-label={t("save")}>
-            <Check />
-          </Button>
-          <Button type="button" size="icon" variant="ghost" onClick={() => setEditing(false)} aria-label={t("cancel")}>
-            <X />
-          </Button>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={`name-${category.id}`}>{t("name")}</Label>
+            <Input id={`name-${category.id}`} name="name" defaultValue={currentLabel} maxLength={60} required autoFocus />
+          </div>
+          <CategoryStylePicker icon={category.icon} color={category.color} />
+          <FormMessage state={state} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
+              {t("cancel")}
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending ? t("saving") : t("save")}
+            </Button>
+          </div>
         </form>
-      ) : (
-        <>
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-            {label(category)}
-            {category.archived && <span className="ml-2 text-xs font-normal text-muted-foreground">({t("hidden")})</span>}
-          </span>
-          <Button type="button" size="icon" variant="ghost" onClick={() => setEditing(true)} aria-label={t("rename")}>
-            <Pencil />
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            disabled={isPending}
-            onClick={() => startTransition(async () => void (await setCategoryArchived(category.id, !category.archived)))}
-            aria-label={category.archived ? t("show") : t("hide")}
-            title={category.archived ? t("show") : t("hide")}
-          >
-            {category.archived ? <Eye /> : <EyeOff />}
-          </Button>
-        </>
       )}
     </li>
   );

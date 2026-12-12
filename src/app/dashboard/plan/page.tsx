@@ -5,7 +5,7 @@ import { Tags } from "lucide-react";
 
 import { MonthSwitcher } from "@/components/budget/month-switcher";
 import { Button } from "@/components/ui/button";
-import { activeOfKind } from "@/lib/budget/categories";
+import { plannableOfKind } from "@/lib/budget/categories";
 import { resolveMonth, shiftMonth } from "@/lib/budget/month";
 import { loadCategories, loadPlans, loadTransactions } from "@/lib/budget/queries";
 
@@ -29,6 +29,8 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     loadTransactions(previous),
   ]);
 
+  const plannedIds = new Set(plans.map((p) => p.category_id));
+
   // Last month's real spending per category, shown as a hint next to each field.
   const lastSpent: Record<string, number> = {};
   for (const tx of previousTransactions) lastSpent[tx.category_id] = (lastSpent[tx.category_id] ?? 0) + tx.amount;
@@ -48,7 +50,8 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       <PlanForm
         key={month}
         month={month}
-        categories={activeOfKind(categories, "expense")}
+        income={plannableOfKind(categories, "income", month, plannedIds)}
+        expense={plannableOfKind(categories, "expense", month, plannedIds)}
         planned={Object.fromEntries(plans.map((p) => [p.category_id, p.amount]))}
         lastSpent={lastSpent}
         canCopyPrevious={plans.length === 0 && previousPlans.length > 0}

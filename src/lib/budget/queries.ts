@@ -15,7 +15,7 @@ export async function loadCategories(): Promise<Category[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, kind, preset, name, icon, color, sort_order, archived")
+    .select("id, kind, preset, name, icon, color, sort_order, archived, deleted_from")
     .order("sort_order");
   if (error) throw new Error(`[budget] loading categories failed: ${error.message}`);
   return data;

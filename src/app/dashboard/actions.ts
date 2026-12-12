@@ -34,6 +34,15 @@ export async function addTransaction(_prev: ActionState, formData: FormData): Pr
 
   const { categoryId, amount, occurredOn, note } = parsed.data;
   const supabase = await createClient();
+
+  const { data: category, error: lookupError } = await supabase
+    .from("categories")
+    .select("deleted_from")
+    .eq("id", categoryId)
+    .maybeSingle();
+  if (lookupError) return failed("checking category", lookupError);
+  if (!category || category.deleted_from) return { error: "invalidInput" };
+
   const { error } = await supabase
     .from("transactions")
     .insert({ category_id: categoryId, amount, occurred_on: occurredOn, note });
@@ -101,12 +110,20 @@ export async function copyPreviousPlan(month: string): Promise<ActionState> {
   const source = monthRange(shiftMonth(month, -1)).start;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("monthly_plans").select("category_id, amount").eq("month", source);
-  if (error) return failed("reading previous plan", error);
-  if (data.length === 0) return { ok: true };
+  const [previous, deleted] = await Promise.all([
+    supabase.from("monthly_plans").select("category_id, amount").eq("month", source),
+    supabase.from("categories").select("id").not("deleted_from", "is", null),
+  ]);
+  if (previous.error) return failed("reading previous plan", previous.error);
+  if (deleted.error) return failed("reading deleted categories", deleted.error);
+
+  // Deleted categories stay in last month's plan but must not come back.
+  const deletedIds = new Set(deleted.data.map((c) => c.id));
+  const rows = previous.data.filter((row) => !deletedIds.has(row.category_id));
+  if (rows.length === 0) return { ok: true };
 
   const { error: insertError } = await supabase.from("monthly_plans").upsert(
-    data.map((row) => ({ ...row, month: target })),
+    rows.map((row) => ({ ...row, month: target })),
     { onConflict: "user_id,month,category_id", ignoreDuplicates: true },
   );
   if (insertError) return failed("copying plan", insertError);
@@ -138,14 +155,39 @@ export async function addCategory(_prev: ActionState, formData: FormData): Promi
   return { ok: true };
 }
 
-export async function renameCategory(id: string, name: string): Promise<ActionState> {
-  const parsed = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(60) }).safeParse({ id, name });
+const categoryEditSchema = z.object({
+  id: z.uuid(),
+  // Null keeps the current label (built-in categories then stay translated).
+  name: z.string().trim().min(1).max(60).nullable(),
+  icon: categorySchema.shape.icon,
+  color: categorySchema.shape.color,
+});
+
+export async function updateCategory(input: z.input<typeof categoryEditSchema>): Promise<ActionState> {
+  const parsed = categoryEditSchema.safeParse(input);
   if (!parsed.success) return { error: "invalidInput" };
 
+  const { id, name, icon, color } = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.from("categories").update({ name: parsed.data.name }).eq("id", id);
-  if (error) return failed("renaming category", error);
+  const { error } = await supabase
+    .from("categories")
+    .update(name === null ? { icon, color } : { name, icon, color })
+    .eq("id", id);
+  if (error) return failed("updating category", error);
 
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Deletes a category from this month on: its plans and transactions from this month
+ * onward go too, earlier months keep them. See delete_category() in supabase/migrations.
+ */
+export async function deleteCategory(id: string): Promise<ActionState> {
+  if (!z.uuid().safeParse(id).success) return { error: "invalidInput" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_category", { target: id });
+  if (error) return failed("deleting category", error);
   refresh();
   return { ok: true };
 }

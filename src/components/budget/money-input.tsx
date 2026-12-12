@@ -12,9 +12,12 @@ function withDots(value: string): string {
 
 export function MoneyInput({
   defaultValue,
+  onValueChange,
   ...props
 }: Omit<React.ComponentProps<typeof Input>, "type" | "defaultValue" | "value" | "onChange"> & {
   defaultValue?: number | null;
+  /** Called with the amount in VND (0 when empty) on every change, e.g. for live totals. */
+  onValueChange?: (amount: number) => void;
 }) {
   const [value, setValue] = useState(defaultValue ? withDots(String(defaultValue)) : "");
 
@@ -26,7 +29,11 @@ export function MoneyInput({
         inputMode="numeric"
         autoComplete="off"
         value={value}
-        onChange={(e) => setValue(withDots(e.target.value))}
+        onChange={(e) => {
+          const next = withDots(e.target.value);
+          setValue(next);
+          onValueChange?.(Number(next.replace(/\D/g, "")) || 0);
+        }}
         className="pr-10 text-right tabular-nums"
       />
       <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">

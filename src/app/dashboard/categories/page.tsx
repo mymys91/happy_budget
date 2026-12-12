@@ -30,7 +30,7 @@ export default async function CategoriesPage() {
               <CardContent>
                 <ul className="flex flex-col divide-y divide-border">
                   {categories
-                    .filter((c) => c.kind === kind)
+                    .filter((c) => c.kind === kind && !c.deleted_from)
                     .sort((a, b) => Number(a.archived) - Number(b.archived) || a.sort_order - b.sort_order)
                     .map((c) => (
                       <CategoryRow key={c.id} category={c} />

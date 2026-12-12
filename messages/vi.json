@@ -157,19 +157,25 @@
   },
   "plan": {
     "title": "Kế hoạch tháng",
-    "subtitle": "Bạn muốn chi bao nhiêu cho mỗi danh mục?",
+    "subtitle": "Dự kiến thu bao nhiêu và muốn chi bao nhiêu cho mỗi danh mục?",
     "copyHint": "Tháng này chưa có kế hoạch. Dùng lại kế hoạch tháng trước nhé?",
     "copy": "Chép từ tháng trước",
     "lastMonth": "Tháng trước: {amount}",
-    "total": "Tổng kế hoạch:",
     "save": "Lưu kế hoạch",
     "saving": "Đang lưu...",
     "saved": "Đã lưu!",
-    "manageCategories": "Danh mục"
+    "manageCategories": "Danh mục",
+    "incomeTitle": "Dự kiến thu",
+    "expenseTitle": "Kế hoạch chi",
+    "ofIncome": "{percent, number}% thu nhập",
+    "plannedIncome": "Tổng thu dự kiến",
+    "plannedExpense": "Tổng chi dự kiến",
+    "leftOver": "Còn lại để dành",
+    "overIncome": "Kế hoạch chi đang nhiều hơn thu."
   },
   "categories": {
     "title": "Danh mục",
-    "subtitle": "Đổi tên, ẩn hoặc thêm danh mục của riêng bạn.",
+    "subtitle": "Đổi tên, đổi biểu tượng, ẩn, xóa hoặc thêm danh mục của riêng bạn.",
     "expense": "Khoản chi",
     "income": "Khoản thu",
     "addTitle": "Danh mục mới",
@@ -181,12 +187,14 @@
     "add": "Thêm danh mục",
     "added": "Đã thêm!",
     "saving": "Đang lưu...",
-    "rename": "Đổi tên",
+    "rename": "Sửa",
     "save": "Lưu",
     "cancel": "Hủy",
     "hide": "Ẩn",
     "show": "Hiện lại",
-    "hidden": "đã ẩn"
+    "hidden": "đã ẩn",
+    "delete": "Xóa",
+    "confirmDelete": "Xóa danh mục \"{name}\"? Kế hoạch và thu chi của danh mục này từ tháng này trở đi sẽ bị xóa luôn. Các tháng trước vẫn giữ nguyên."
   },
   "budgetErrors": {
     "invalidAmount": "Vui lòng nhập số tiền lớn hơn 0.",
