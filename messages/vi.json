@@ -222,11 +222,9 @@
     "confirmArchive": "Ẩn mục tiêu này? Số tiền và lịch sử vẫn được giữ lại.",
     "byDate": "Hạn {date}",
     "noDeadline": "Không đặt hạn",
-    "ofTarget": "trên {target} ({percent}%)",
     "reached": "Đã đạt mục tiêu! Giỏi quá.",
     "overdue": "Đã quá hạn, còn thiếu {amount}.",
     "perMonth": "Mỗi tháng để dành {amount} trong {months} tháng là đạt.",
-    "remaining": "Còn thiếu {amount}.",
     "history": "Lịch sử ({count})",
     "deleteEntry": "Xóa",
     "confirmDeleteEntry": "Xóa khoản này?",
@@ -257,7 +255,11 @@
     },
     "editEntry": "Sửa",
     "linked": "Từ khoản chi ở Thu chi",
-    "linkedEditNote": "Khoản này đến từ một khoản chi ở Thu chi, số tiền và ngày của khoản chi cũng sẽ được sửa theo."
+    "linkedEditNote": "Khoản này đến từ một khoản chi ở Thu chi, số tiền và ngày của khoản chi cũng sẽ được sửa theo.",
+    "saved": "Đã có",
+    "target": "Mục tiêu ({percent}%)",
+    "stillNeeded": "Còn cần",
+    "totalNeeded": "Còn cần để đạt"
   },
   "investments": {
     "title": "Đầu tư",
@@ -305,7 +307,14 @@
       "sell": "Bán",
       "delete": "Xóa",
       "confirmDelete": "Xóa lần ghi này?",
-      "perUnit": "{price}/{unit}"
+      "perUnit": "{price}/{unit}",
+      "edit": "Sửa",
+      "cancel": "Hủy",
+      "quantityIn": "Số lượng ({unit})",
+      "totalPaid": "Tổng tiền trả",
+      "totalReceived": "Tổng tiền nhận",
+      "linked": "Từ khoản chi ở Thu chi",
+      "linkedEditNote": "Lần mua này đến từ một khoản chi ở Thu chi, số tiền và ngày của khoản chi cũng sẽ được sửa theo."
     },
     "form": {
       "side": "Loại",

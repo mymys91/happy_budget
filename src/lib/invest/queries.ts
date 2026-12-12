@@ -10,7 +10,7 @@ export async function loadTrades(): Promise<Trade[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("investment_trades")
-    .select("id, asset, company, side, quantity, amount, occurred_on, note, created_at")
+    .select("id, asset, company, side, quantity, amount, occurred_on, note, created_at, transaction_id")
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false });
   if (error) throw new Error(`[invest] loading trades failed: ${error.message}`);

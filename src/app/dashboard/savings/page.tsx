@@ -32,14 +32,21 @@ export default async function SavingsPage() {
   const active = progress.filter((p) => !p.goal.archived);
   const archived = progress.filter((p) => p.goal.archived);
   const totalSaved = active.reduce((sum, p) => sum + p.saved, 0);
+  const totalNeeded = active.reduce((sum, p) => sum + p.remaining, 0);
 
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
         {active.length > 0 && (
-          <div className="text-left sm:text-right">
-            <p className="text-xs font-medium text-muted-foreground">{t("totalSaved")}</p>
-            <p className="text-2xl font-bold tabular-nums text-secondary-foreground">{formatVnd(totalSaved)}</p>
+          <div className="flex gap-6 text-left sm:text-right">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">{t("totalSaved")}</p>
+              <p className="text-2xl font-bold tabular-nums text-secondary-foreground">{formatVnd(totalSaved)}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">{t("totalNeeded")}</p>
+              <p className="text-2xl font-bold tabular-nums text-primary">{formatVnd(totalNeeded)}</p>
+            </div>
           </div>
         )}
       </PageHeader>
@@ -119,12 +126,15 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
 
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-            <span className="text-lg font-bold tabular-nums">{formatVnd(p.saved)}</span>
-            <span className="tabular-nums text-muted-foreground">
-              {t("ofTarget", { target: formatVnd(p.goal.target), percent: Math.round(p.ratio * 100) })}
-            </span>
-          </div>
+          <dl className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-3 sm:gap-2">
+            <GoalStat label={t("saved")} value={formatVnd(p.saved)} />
+            <GoalStat label={t("target", { percent: Math.round(p.ratio * 100) })} value={formatVnd(p.goal.target)} />
+            <GoalStat
+              label={t("stillNeeded")}
+              value={p.reached ? "0 ₫" : formatVnd(p.remaining)}
+              className={p.reached ? "text-secondary-foreground" : "text-primary"}
+            />
+          </dl>
           <ProgressBar ratio={p.ratio} status={p.reached ? "ok" : p.overdue ? "over" : "warning"} />
           <p className={cn("text-sm", p.overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
             {p.reached ? (
@@ -137,7 +147,7 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
             ) : p.perMonth !== null ? (
               t("perMonth", { amount: formatVnd(p.perMonth), months: p.monthsLeft ?? 1 })
             ) : (
-              t("remaining", { amount: formatVnd(p.remaining) })
+              null
             )}
           </p>
         </div>
@@ -158,5 +168,15 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function GoalStat({ label, value, className }: { label: string; value: string; className?: string }) {
+  return (
+    // A row on phones (label left, amount right), a small box from sm up.
+    <div className="flex min-w-0 items-baseline justify-between gap-2 rounded-2xl bg-muted px-3 py-2 sm:block">
+      <dt className="text-xs text-muted-foreground sm:truncate">{label}</dt>
+      <dd className={cn("font-bold tabular-nums", className)}>{value}</dd>
+    </div>
   );
 }
