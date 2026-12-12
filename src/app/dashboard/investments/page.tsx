@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 
-import { ConfirmActionButton } from "@/components/budget/confirm-action-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatVnd } from "@/lib/budget/money";
 import { todayIso } from "@/lib/budget/month";
@@ -14,8 +13,8 @@ import type { MarketPrice, Trade } from "@/lib/invest/types";
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "../page-header";
-import { deleteTrade } from "./actions";
 import { PriceForm } from "./price-form";
+import { TradeRow } from "./trade-row";
 import { TradeForm, type KnownNames } from "./trade-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -257,10 +256,6 @@ async function PricesCard({ prices }: { prices: MarketPrice[] }) {
 
 async function TradeHistory({ trades }: { trades: Trade[] }) {
   const t = await getTranslations("investments.history");
-  const assets = await getTranslations("investments.assets");
-  const units = await getTranslations("investments.units");
-  const format = await getFormatter();
-  const unitOf = (tr: Trade) => (tr.asset === "crypto" ? tr.company : units(ASSET_CONFIG[tr.asset].baseUnit));
   return (
     <Card>
       <CardHeader>
@@ -269,29 +264,7 @@ async function TradeHistory({ trades }: { trades: Trade[] }) {
       <CardContent>
         <ul className="flex flex-col divide-y divide-border">
           {trades.map((tr) => (
-            <li key={tr.id} className="flex items-center gap-3 py-2.5 text-sm">
-              <span
-                className={cn(
-                  "w-12 shrink-0 rounded-full py-0.5 text-center text-xs font-bold",
-                  tr.side === "buy" ? "bg-secondary text-secondary-foreground" : "bg-accent text-accent-foreground",
-                )}
-              >
-                {t(tr.side)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold break-words">
-                  {companyLabel(tr.company)} · {format.number(tr.quantity, { maximumFractionDigits: ASSET_CONFIG[tr.asset].decimals })} {unitOf(tr)}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {format.dateTime(new Date(`${tr.occurred_on}T00:00:00`), { day: "numeric", month: "numeric", year: "numeric" })}
-                  {" · "}
-                  {assets(tr.asset)} · {t("perUnit", { price: formatVnd(Math.round(tr.amount / tr.quantity)), unit: unitOf(tr) })}
-                  {tr.note && <> · {tr.note}</>}
-                </p>
-              </div>
-              <span className="shrink-0 font-bold tabular-nums">{formatVnd(tr.amount)}</span>
-              <ConfirmActionButton action={deleteTrade.bind(null, tr.id)} label={t("delete")} confirmText={t("confirmDelete")} icon="trash" />
-            </li>
+            <TradeRow key={tr.id} trade={tr} />
           ))}
         </ul>
       </CardContent>

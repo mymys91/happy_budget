@@ -81,3 +81,43 @@ export async function setHoldingPrice(_prev: ActionState, formData: FormData): P
   refresh();
   return { ok: true };
 }
+
+const tradeEditSchema = z
+  .object({
+    tradeId: z.uuid(),
+    asset: z.enum(ASSETS),
+    side: z.enum(["buy", "sell"]),
+    quantity: z.string(), // in the asset's base unit
+    amount: money, // total VND
+    occurredOn: isoDate,
+    note,
+  })
+  .transform((t, ctx) => {
+    const quantity = parseQuantityInput(t.quantity, ASSET_CONFIG[t.asset].decimals);
+    if (quantity === null) {
+      ctx.addIssue({ code: "custom", message: "invalidInput" });
+      return z.NEVER;
+    }
+    return { ...t, quantity };
+  });
+
+/** Edits a trade. A buy paid by an expense updates that expense too (see update_investment_trade()). */
+export async function updateTrade(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = tradeEditSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return invalid(parsed.error.issues);
+
+  const { tradeId, side, quantity, amount, occurredOn, note: tradeNote } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_investment_trade", {
+    p_trade_id: tradeId,
+    p_side: side,
+    p_quantity: quantity,
+    p_amount: amount,
+    p_occurred_on: occurredOn,
+    p_note: tradeNote,
+  });
+  if (error) return failed("updating trade", error);
+
+  refresh();
+  return { ok: true };
+}

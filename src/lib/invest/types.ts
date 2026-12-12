@@ -17,6 +17,8 @@ export type Trade = {
   occurred_on: string; // YYYY-MM-DD
   note: string | null;
   created_at: string;
+  /** Set when an expense in Income & expenses paid for this buy. */
+  transaction_id?: string | null;
 };
 
 /** A row of latest_market_prices (fetched automatically). Prices are VND per lượng. */
