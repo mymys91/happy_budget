@@ -5,8 +5,8 @@ import { getSupabaseEnv } from "@/lib/env";
 
 /** Pages that need a signed-in user. */
 const PROTECTED_PREFIXES = ["/dashboard"];
-/** Pages a signed-in user has no reason to see. */
-const AUTH_PAGES = ["/login", "/signup"];
+/** Pages a signed-in user has no reason to see: the public landing page and the sign-in forms. */
+const SIGNED_OUT_PAGES = ["/", "/login", "/signup"];
 
 /**
  * Runs on every request: keeps the login session fresh and sends people
@@ -36,12 +36,12 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix));
-  const isAuthPage = AUTH_PAGES.includes(path);
+  const isSignedOutPage = SIGNED_OUT_PAGES.includes(path);
 
   if (!user && isProtected) {
     return redirectTo(request, "/login");
   }
-  if (user && isAuthPage) {
+  if (user && isSignedOutPage) {
     return redirectTo(request, "/dashboard");
   }
 
