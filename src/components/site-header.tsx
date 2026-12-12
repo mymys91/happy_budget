@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LogOut, Settings } from "lucide-react";
+import { CircleHelp, LogOut, Settings } from "lucide-react";
 
 import { signOut } from "@/app/(auth)/actions";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -23,16 +23,21 @@ export async function SiteHeader() {
           <LanguageSwitcher />
           {user ? (
             <>
+              <Button asChild variant="ghost" size="icon" aria-label={t("help")} title={t("help")}>
+                <Link href="/dashboard/help">
+                  <CircleHelp />
+                </Link>
+              </Button>
               <Button asChild variant="ghost" size="icon" aria-label={t("settings")} title={t("settings")}>
                 <Link href="/dashboard/settings">
                   <Settings />
                 </Link>
               </Button>
-              <form action={signOut}>
-                {/* Icon only on phones, so the header fits next to the logo. */}
-                <Button type="submit" variant="ghost" size="sm" aria-label={t("logout")} title={t("logout")}>
+              {/* Phones log out from the Settings page, so the header fits next to the logo. */}
+              <form action={signOut} className="hidden sm:block">
+                <Button type="submit" variant="ghost" size="sm">
                   <LogOut />
-                  <span className="hidden sm:inline">{t("logout")}</span>
+                  {t("logout")}
                 </Button>
               </form>
             </>

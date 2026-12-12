@@ -48,6 +48,7 @@ If a company changes its website, the run fails with a message saying what was n
 1. Go to <https://vercel.com>, sign in with GitHub, click **Add New → Project** and import `happy_budget`.
 2. Under **Environment Variables**, add the three values:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` (your Vercel address).
+   Optional: `NEXT_PUBLIC_CONTACT_EMAIL`, an email shown on the Privacy and Terms pages for questions.
 3. Click **Deploy**. Every new change merged to `main` is published automatically.
 
 ## 3. Run it on your own computer (optional)
