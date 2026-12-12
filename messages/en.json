@@ -99,7 +99,8 @@
     "overview": "Overview",
     "transactions": "Income & expenses",
     "plan": "Plan",
-    "categories": "Categories"
+    "savings": "Savings",
+    "investments": "Investments"
   },
   "overview": {
     "title": "Overview",
@@ -163,7 +164,8 @@
     "total": "Total planned:",
     "save": "Save plan",
     "saving": "Saving...",
-    "saved": "Saved!"
+    "saved": "Saved!",
+    "manageCategories": "Categories"
   },
   "categories": {
     "title": "Categories",
@@ -190,5 +192,116 @@
     "invalidAmount": "Please enter an amount greater than 0.",
     "invalidInput": "Some information is missing or not valid.",
     "saveFailed": "Could not save. Please try again."
+  },
+  "savings": {
+    "title": "Savings goals",
+    "subtitle": "Save step by step for what matters to you.",
+    "totalSaved": "Saved in total",
+    "empty": "No goals yet. Add your first one: a trip, school fees, an emergency fund…",
+    "addTitle": "New goal",
+    "archived": "Finished or hidden goals ({count})",
+    "restore": "Show again",
+    "archive": "Hide goal",
+    "confirmArchive": "Hide this goal? Its money and history are kept.",
+    "byDate": "Target date {date}",
+    "noDeadline": "No target date",
+    "ofTarget": "of {target} ({percent}%)",
+    "reached": "Goal reached! Well done.",
+    "overdue": "Target date passed, {amount} still to go.",
+    "perMonth": "Save {amount} a month for {months} months to get there.",
+    "remaining": "{amount} still to go.",
+    "history": "History ({count})",
+    "deleteEntry": "Delete",
+    "confirmDeleteEntry": "Delete this entry?",
+    "entry": {
+      "in": "Add money",
+      "out": "Take out",
+      "inTitle": "Add money to this goal",
+      "outTitle": "Take money out",
+      "amount": "Amount",
+      "date": "Date",
+      "note": "Note",
+      "notePlaceholder": "Note (optional)",
+      "submit": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "saved": "Saved!"
+    },
+    "goalForm": {
+      "name": "Goal name",
+      "namePlaceholder": "e.g. Summer trip",
+      "target": "Target amount",
+      "deadline": "Target date (optional)",
+      "icon": "Icon",
+      "color": "Color",
+      "submit": "Add goal",
+      "saving": "Saving...",
+      "added": "Goal added!"
+    }
+  },
+  "investments": {
+    "title": "Investments",
+    "subtitle": "Your silver by company, valued at today's buy-back price.",
+    "empty": "No investments yet. Add your first silver purchase on the right.",
+    "addTitle": "Add a buy or sell",
+    "luong": "{amount} lượng",
+    "summary": {
+      "silverHeld": "Silver you hold",
+      "cost": "Cost",
+      "value": "Worth today",
+      "unrealized": "Profit if sold today",
+      "realized": "Profit already earned",
+      "unpricedNote": "Companies without an automatic price are counted at cost."
+    },
+    "holding": {
+      "avgCost": "avg. {price}/lượng",
+      "cost": "Cost",
+      "value": "Worth today",
+      "unrealized": "Profit if sold today",
+      "realized": "Earned from sells",
+      "bought": "Total bought",
+      "sold": "Total sold",
+      "buyBack": "Buy-back price /lượng",
+      "noPrice": "No price",
+      "oversold": "You sold more than you held at some point. Please check your entries."
+    },
+    "prices": {
+      "title": "Today's silver prices",
+      "subtitle": "Per lượng, updated twice a day.",
+      "buy": "Buy-back",
+      "sell": "Sell",
+      "none": "No price yet. It appears after the next update."
+    },
+    "history": {
+      "title": "All buys and sells",
+      "buy": "Buy",
+      "sell": "Sell",
+      "unit": "lượng",
+      "perLuong": "{price}/lượng",
+      "delete": "Delete",
+      "confirmDelete": "Delete this entry?"
+    },
+    "form": {
+      "side": "Type",
+      "buy": "Buy",
+      "sell": "Sell",
+      "company": "Company",
+      "otherCompany": "Other company…",
+      "otherPlaceholder": "Company name",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "luong": "lượng",
+      "kg": "kg",
+      "pricePerLuong": "Price per lượng",
+      "pricePerKg": "Price per kg",
+      "date": "Date",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. Bought at the shop on Trần Nhân Tông",
+      "totalPaid": "Total paid:",
+      "totalReceived": "Total received:",
+      "submit": "Save",
+      "saving": "Saving...",
+      "saved": "Saved!"
+    }
   }
 }

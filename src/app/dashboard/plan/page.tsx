@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Tags } from "lucide-react";
 
 import { MonthSwitcher } from "@/components/budget/month-switcher";
+import { Button } from "@/components/ui/button";
 import { activeOfKind } from "@/lib/budget/categories";
 import { resolveMonth, shiftMonth } from "@/lib/budget/month";
 import { loadCategories, loadPlans, loadTransactions } from "@/lib/budget/queries";
@@ -33,7 +36,14 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
-        <MonthSwitcher month={month} basePath="/dashboard/plan" />
+        <div className="flex flex-wrap items-center gap-2">
+          <MonthSwitcher month={month} basePath="/dashboard/plan" />
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/categories">
+              <Tags /> {t("manageCategories")}
+            </Link>
+          </Button>
+        </div>
       </PageHeader>
       <PlanForm
         key={month}

@@ -1,0 +1,36 @@
+name: Fetch silver prices
+
+# Reads Phú Quý and Ancarat silver prices twice a day and saves them in Supabase,
+# so the Investments page can show today's profit. Also counts as database activity,
+# which keeps the free Supabase project awake.
+#
+# Needs repository secrets (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_URL               e.g. https://abcdefgh.supabase.co (already added for "Keep Supabase awake")
+#   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API Keys → service_role / secret key
+#                              (lets this job write prices; never put it in Vercel or the app)
+
+on:
+  schedule:
+    - cron: "5 2 * * *" # 09:05 Vietnam time
+    - cron: "5 8 * * *" # 15:05 Vietnam time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch and save prices
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npx tsx scripts/fetch-prices.ts

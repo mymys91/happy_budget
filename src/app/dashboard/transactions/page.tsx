@@ -37,7 +37,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <MonthSwitcher month={month} basePath="/dashboard/transactions" />
       </PageHeader>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[360px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[360px_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>{t("addTitle")}</CardTitle>
