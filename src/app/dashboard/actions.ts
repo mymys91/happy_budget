@@ -4,8 +4,11 @@ import { z } from "zod";
 
 import { failed, invalid, isoDate, money, note, refresh, type ActionState } from "@/lib/action-helpers";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/budget/categories";
+import { parseLink } from "@/lib/budget/links";
 import { parseVndInput } from "@/lib/budget/money";
 import { isMonthKey, isStartDay, monthStart, shiftMonth, type MonthKey } from "@/lib/budget/month";
+import { ASSET_CONFIG, isUnitOf } from "@/lib/invest/assets";
+import { parseQuantityInput, toBaseQuantity } from "@/lib/invest/units";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -26,15 +29,39 @@ const transactionSchema = z.object({
   amount: money,
   occurredOn: isoDate,
   note,
+  // What an expense paid for (see lib/budget/links.ts); empty = nothing.
+  link: z.string().default(""),
+  linkQuantity: z.string().default(""),
+  linkUnit: z.string().default(""),
 });
+
+/** Turns the link fields into add_transaction() arguments, or null when they don't make sense. */
+function linkArguments(link: string, quantityText: string, unitText: string) {
+  const target = parseLink(link);
+  if (target === null) return null;
+  if (target === "none") return {};
+  if (target.kind === "goal") {
+    return z.uuid().safeParse(target.goalId).success ? { p_goal_id: target.goalId } : null;
+  }
+  const quantity = parseQuantityInput(quantityText, ASSET_CONFIG[target.asset].decimals);
+  const unit = unitText || ASSET_CONFIG[target.asset].baseUnit;
+  if (quantity === null || !isUnitOf(target.asset, unit)) return null;
+  return {
+    p_invest_asset: target.asset,
+    p_invest_company: target.company,
+    p_invest_quantity: toBaseQuantity(quantity, unit, target.asset),
+  };
+}
 
 export async function addTransaction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = transactionSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error.issues);
 
-  const { categoryId, amount, occurredOn, note } = parsed.data;
-  const supabase = await createClient();
+  const { categoryId, amount, occurredOn, note, link, linkQuantity, linkUnit } = parsed.data;
+  const linkArgs = linkArguments(link, linkQuantity, linkUnit);
+  if (linkArgs === null) return { error: "invalidInput" };
 
+  const supabase = await createClient();
   const { data: category, error: lookupError } = await supabase
     .from("categories")
     .select("deleted_from")
@@ -43,9 +70,14 @@ export async function addTransaction(_prev: ActionState, formData: FormData): Pr
   if (lookupError) return failed("checking category", lookupError);
   if (!category || category.deleted_from) return { error: "invalidInput" };
 
-  const { error } = await supabase
-    .from("transactions")
-    .insert({ category_id: categoryId, amount, occurred_on: occurredOn, note });
+  // One database call, so the expense and what it paid for are saved together or not at all.
+  const { error } = await supabase.rpc("add_transaction", {
+    p_category_id: categoryId,
+    p_amount: amount,
+    p_occurred_on: occurredOn,
+    p_note: note,
+    ...linkArgs,
+  });
   if (error) return failed("adding transaction", error);
 
   refresh();

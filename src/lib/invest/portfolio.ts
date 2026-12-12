@@ -1,21 +1,26 @@
-import type { Asset, MarketPrice, Trade } from "./types";
+import { ASSETS, type Asset } from "./assets";
+import { isPriceSource } from "./sources";
+import type { HoldingPrice, MarketPrice, Trade } from "./types";
 
 /*
- * Profit is worked out per company with the average-cost method, the usual way
- * Vietnamese silver/gold shops and investors count it:
+ * Profit is worked out per holding (asset + company/ticker) with the average-cost method:
  *   - a buy adds its quantity and cost to the holding;
  *   - a sell removes quantity at the current average cost, and the difference between
  *     the sell price and that average cost is realized profit.
- * What is still held is valued at the company's buy-back price (giá mua vào):
- * that is the money you would actually get if you sold to them today.
+ * What is still held is valued at today's price:
+ *   - silver from Phú Quý / Ancarat: the company's buy-back price (giá mua vào), fetched twice a day;
+ *   - everything else: the price the user typed with "Update price".
  *
- * Quantities are counted in thousandths of a lượng (integers) so 0.1 + 0.2 never becomes 0.30000000000000004.
+ * Quantities are counted in 1e-8 units (integers) so 0.1 + 0.2 never becomes 0.30000000000000004,
+ * and crypto keeps its 8 decimals.
  */
 
+export type PriceKind = "auto" | "manual";
+
 export type Holding = {
-  company: string;
   asset: Asset;
-  /** Lượng still held. */
+  company: string;
+  /** Still held, in the asset's base unit. */
   quantity: number;
   /** Cost of what is still held, at average cost. */
   costBasis: number;
@@ -27,9 +32,10 @@ export type Holding = {
   totalSold: number;
   /** Profit already earned from sells. */
   realizedProfit: number;
-  /** Company's buy-back price per lượng, or null when we have no price for this company. */
+  /** Today's price per base unit, or null when there is none. */
   marketPrice: number | null;
   marketPriceAt: string | null;
+  priceKind: PriceKind | null;
   /** quantity × marketPrice, or null without a price. */
   marketValue: number | null;
   /** marketValue − costBasis, or null without a price. */
@@ -38,89 +44,104 @@ export type Holding = {
   oversold: boolean;
 };
 
-export type Portfolio = {
-  holdings: Holding[];
-  totals: {
-    quantity: number;
-    costBasis: number;
-    totalBought: number;
-    realizedProfit: number;
-    /** Sum over holdings that have a market price. */
-    marketValue: number;
-    unrealizedProfit: number;
-    /** Cost basis of holdings with no market price (valued at cost in marketValue). */
-    unpricedCost: number;
-  };
+export type Totals = {
+  costBasis: number;
+  totalBought: number;
+  realizedProfit: number;
+  /** Holdings without a price count at cost. */
+  marketValue: number;
+  unrealizedProfit: number;
+  /** Cost basis of holdings with no price (valued at cost in marketValue). */
+  unpricedCost: number;
 };
 
-const MILLI = 1000;
-const toMilli = (quantity: number) => Math.round(quantity * MILLI);
+export type AssetGroup = {
+  asset: Asset;
+  holdings: Holding[];
+  /** Base units held; only meaningful within one asset (e.g. lượng of silver). */
+  quantity: number;
+  totals: Totals;
+};
+
+export type Portfolio = {
+  /** One group per asset that has trades, in ASSETS order. */
+  groups: AssetGroup[];
+  totals: Totals;
+};
+
+const SCALE = 1e8;
+const toUnits = (quantity: number) => Math.round(quantity * SCALE);
+
+type Price = { price: number; at: string; kind: PriceKind };
+
+function priceLookup(market: MarketPrice[], manual: HoldingPrice[]) {
+  const auto = new Map(market.map((p) => [`${p.asset}|${p.source}`, p]));
+  const typed = new Map(manual.map((p) => [`${p.asset}|${p.company}`, p]));
+  return (asset: Asset, company: string): Price | null => {
+    const fetched = asset === "silver" && isPriceSource(company) ? auto.get(`${asset}|${company}`) : undefined;
+    if (fetched) return { price: fetched.buy_price, at: fetched.fetched_at, kind: "auto" };
+    const own = typed.get(`${asset}|${company}`);
+    return own ? { price: own.price, at: own.updated_at, kind: "manual" } : null;
+  };
+}
 
 function byTime(a: Trade, b: Trade) {
   return a.occurred_on.localeCompare(b.occurred_on) || a.created_at.localeCompare(b.created_at);
 }
 
-export function buildPortfolio(trades: Trade[], prices: MarketPrice[], asset: Asset = "silver"): Portfolio {
-  const priceBySource = new Map(prices.filter((p) => p.asset === asset).map((p) => [p.source, p]));
-  const groups = new Map<string, Trade[]>();
-  for (const trade of trades.filter((t) => t.asset === asset).sort(byTime)) {
-    groups.set(trade.company, [...(groups.get(trade.company) ?? []), trade]);
+function buildHolding(asset: Asset, company: string, trades: Trade[], price: Price | null): Holding {
+  let units = 0;
+  let cost = 0;
+  let totalBought = 0;
+  let totalSold = 0;
+  let realized = 0;
+  let oversold = false;
+
+  for (const trade of trades) {
+    const tradeUnits = toUnits(trade.quantity);
+    if (trade.side === "buy") {
+      units += tradeUnits;
+      cost += trade.amount;
+      totalBought += trade.amount;
+      continue;
+    }
+    totalSold += trade.amount;
+    const soldUnits = Math.min(tradeUnits, units);
+    if (soldUnits < tradeUnits) oversold = true;
+    const averageCost = units > 0 ? cost / units : 0; // per 1e-8 unit
+    // Only the part that was actually held counts; its share of the sale money is its proceeds.
+    const proceeds = trade.amount * (soldUnits / tradeUnits);
+    realized += proceeds - soldUnits * averageCost;
+    cost -= soldUnits * averageCost;
+    units -= soldUnits;
+    if (units === 0) cost = 0; // clear tiny rounding leftovers
   }
 
-  const holdings: Holding[] = [...groups.entries()].map(([company, companyTrades]) => {
-    let milli = 0;
-    let cost = 0;
-    let totalBought = 0;
-    let totalSold = 0;
-    let realized = 0;
-    let oversold = false;
+  const quantity = units / SCALE;
+  const marketValue = price ? quantity * price.price : null;
+  return {
+    asset,
+    company,
+    quantity,
+    costBasis: Math.round(cost),
+    averageCost: quantity > 0 ? Math.round(cost / quantity) : null,
+    totalBought: Math.round(totalBought),
+    totalSold: Math.round(totalSold),
+    realizedProfit: Math.round(realized),
+    marketPrice: price?.price ?? null,
+    marketPriceAt: price?.at ?? null,
+    priceKind: price?.kind ?? null,
+    marketValue: marketValue === null ? null : Math.round(marketValue),
+    unrealizedProfit: marketValue === null ? null : Math.round(marketValue - cost),
+    oversold,
+  };
+}
 
-    for (const trade of companyTrades) {
-      const tradeMilli = toMilli(trade.quantity);
-      const amount = trade.amount;
-      if (trade.side === "buy") {
-        milli += tradeMilli;
-        cost += amount;
-        totalBought += amount;
-        continue;
-      }
-      totalSold += amount;
-      const soldMilli = Math.min(tradeMilli, milli);
-      if (soldMilli < tradeMilli) oversold = true;
-      const averageCost = milli > 0 ? cost / (milli / MILLI) : 0;
-      // Only the part that was actually held counts; its share of the sale money is its proceeds.
-      const proceeds = amount * (soldMilli / tradeMilli);
-      realized += proceeds - (soldMilli / MILLI) * averageCost;
-      cost -= (soldMilli / MILLI) * averageCost;
-      milli -= soldMilli;
-      if (milli === 0) cost = 0; // clear tiny rounding leftovers
-    }
+const EMPTY_TOTALS: Totals = { costBasis: 0, totalBought: 0, realizedProfit: 0, marketValue: 0, unrealizedProfit: 0, unpricedCost: 0 };
 
-    const quantity = milli / MILLI;
-    const price = priceBySource.get(company) ?? null;
-    const marketValue = price ? quantity * price.buy_price : null;
-    return {
-      company,
-      asset,
-      quantity,
-      costBasis: Math.round(cost),
-      averageCost: quantity > 0 ? Math.round(cost / quantity) : null,
-      totalBought: Math.round(totalBought),
-      totalSold: Math.round(totalSold),
-      realizedProfit: Math.round(realized),
-      marketPrice: price?.buy_price ?? null,
-      marketPriceAt: price?.fetched_at ?? null,
-      marketValue: marketValue === null ? null : Math.round(marketValue),
-      unrealizedProfit: marketValue === null ? null : Math.round(marketValue - cost),
-      oversold,
-    };
-  });
-
-  holdings.sort((a, b) => b.costBasis - a.costBasis || a.company.localeCompare(b.company));
-
-  const totals = holdings.reduce(
+export function sumHoldings(holdings: Holding[]): Totals {
+  return holdings.reduce(
     (sum, h) => ({
-      quantity: sum.quantity + toMilli(h.quantity),
       costBasis: sum.costBasis + h.costBasis,
       totalBought: sum.totalBought + h.totalBought,
       realizedProfit: sum.realizedProfit + h.realizedProfit,
@@ -128,10 +149,32 @@ export function buildPortfolio(trades: Trade[], prices: MarketPrice[], asset: As
       unrealizedProfit: sum.unrealizedProfit + (h.unrealizedProfit ?? 0),
       unpricedCost: sum.unpricedCost + (h.marketValue === null ? h.costBasis : 0),
     }),
-    { quantity: 0, costBasis: 0, totalBought: 0, realizedProfit: 0, marketValue: 0, unrealizedProfit: 0, unpricedCost: 0 },
+    EMPTY_TOTALS,
   );
+}
 
-  return { holdings, totals: { ...totals, quantity: totals.quantity / MILLI } };
+export function buildPortfolio(trades: Trade[], marketPrices: MarketPrice[], holdingPrices: HoldingPrice[] = []): Portfolio {
+  const priceFor = priceLookup(marketPrices, holdingPrices);
+
+  const tradesByHolding = new Map<string, Trade[]>();
+  for (const trade of [...trades].sort(byTime)) {
+    const key = `${trade.asset}|${trade.company}`;
+    tradesByHolding.set(key, [...(tradesByHolding.get(key) ?? []), trade]);
+  }
+
+  const holdings = [...tradesByHolding.values()].map((list) => {
+    const { asset, company } = list[0];
+    return buildHolding(asset, company, list, priceFor(asset, company));
+  });
+  holdings.sort((a, b) => b.costBasis - a.costBasis || a.company.localeCompare(b.company));
+
+  const groups: AssetGroup[] = ASSETS.map((asset) => {
+    const list = holdings.filter((h) => h.asset === asset);
+    const quantity = list.reduce((sum, h) => sum + toUnits(h.quantity), 0) / SCALE;
+    return { asset, holdings: list, quantity, totals: sumHoldings(list) };
+  }).filter((g) => g.holdings.length > 0);
+
+  return { groups, totals: sumHoldings(holdings) };
 }
 
 /** Profit as a share of cost, e.g. 0.052 for +5.2%. Null when there is no cost. */

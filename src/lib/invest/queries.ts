@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 
-import type { MarketPrice, Trade } from "./types";
+import type { HoldingPrice, MarketPrice, Trade } from "./types";
 
 /* Row Level Security limits trades to the signed-in user; market prices are shared public data. */
 
@@ -24,5 +24,13 @@ export async function loadLatestPrices(): Promise<MarketPrice[]> {
     .from("latest_market_prices")
     .select("source, asset, product, buy_price, sell_price, fetched_at");
   if (error) throw new Error(`[invest] loading prices failed: ${error.message}`);
+  return data;
+}
+
+/** Prices the user typed for holdings without an automatic price. */
+export async function loadHoldingPrices(): Promise<HoldingPrice[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("holding_prices").select("asset, company, price, updated_at");
+  if (error) throw new Error(`[invest] loading holding prices failed: ${error.message}`);
   return data;
 }

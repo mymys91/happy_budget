@@ -14,9 +14,10 @@ import { loadSavings } from "@/lib/savings/queries";
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "../page-header";
-import { deleteSavingsEntry, setGoalArchived } from "./actions";
+import { setGoalArchived } from "./actions";
 import { AddGoalForm } from "./add-goal-form";
 import { SavingsEntryForm } from "./entry-form";
+import { SavingsEntryRow } from "./entry-row";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("savings");
@@ -150,22 +151,7 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
             </summary>
             <ul className="mt-2 flex flex-col divide-y divide-border">
               {p.entries.slice(0, 20).map((e) => (
-                <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
-                  <span className="w-20 shrink-0 text-xs text-muted-foreground">
-                    {format.dateTime(new Date(`${e.occurred_on}T00:00:00`), { day: "numeric", month: "numeric" })}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{e.note}</span>
-                  <span className={cn("font-semibold tabular-nums", e.amount > 0 ? "text-secondary-foreground" : "text-destructive")}>
-                    {e.amount > 0 ? "+" : "−"}
-                    {formatVnd(Math.abs(e.amount))}
-                  </span>
-                  <ConfirmActionButton
-                    action={deleteSavingsEntry.bind(null, e.id)}
-                    label={t("deleteEntry")}
-                    confirmText={t("confirmDeleteEntry")}
-                    icon="trash"
-                  />
-                </li>
+                <SavingsEntryRow key={e.id} entry={e} />
               ))}
             </ul>
           </details>

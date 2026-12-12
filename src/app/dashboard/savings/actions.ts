@@ -65,6 +65,27 @@ export async function addSavingsEntry(_prev: ActionState, formData: FormData): P
   return { ok: true };
 }
 
+const entryEditSchema = entrySchema.omit({ goalId: true }).extend({ entryId: z.uuid() });
+
+/** Edits an entry. An entry paid by an expense updates that expense too (see update_savings_entry()). */
+export async function updateSavingsEntry(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = entryEditSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return invalid(parsed.error.issues);
+
+  const { entryId, direction, amount, occurredOn, note: entryNote } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_savings_entry", {
+    p_entry_id: entryId,
+    p_amount: direction === "in" ? amount : -amount,
+    p_occurred_on: occurredOn,
+    p_note: entryNote,
+  });
+  if (error) return failed("updating savings entry", error);
+
+  refresh();
+  return { ok: true };
+}
+
 export async function deleteSavingsEntry(id: string): Promise<ActionState> {
   if (!z.uuid().safeParse(id).success) return { error: "invalidInput" };
   const supabase = await createClient();
