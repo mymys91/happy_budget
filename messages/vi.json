@@ -72,15 +72,123 @@
       "checkEmail": "Sắp xong rồi! Chúng tôi đã gửi email cho bạn. Hãy bấm vào liên kết trong email để kích hoạt tài khoản."
     }
   },
-  "dashboard": {
+  "presets": {
+    "salary": "Lương",
+    "bonus": "Thưởng",
+    "otherIncome": "Thu nhập khác",
+    "food": "Ăn uống & cà phê",
+    "market": "Đi chợ",
+    "housing": "Nhà ở",
+    "utilities": "Điện, nước & internet",
+    "transport": "Xăng xe & đi lại",
+    "kids": "Con cái",
+    "health": "Sức khỏe",
+    "shopping": "Mua sắm",
+    "entertainment": "Giải trí & du lịch",
+    "family": "Gia đình & hiếu hỉ",
+    "education": "Học tập",
+    "otherExpense": "Khác"
+  },
+  "month": {
+    "previous": "Tháng trước",
+    "next": "Tháng sau",
+    "backToCurrent": "Về tháng này"
+  },
+  "dashboardNav": {
+    "label": "Menu ngân sách",
+    "overview": "Tổng quan",
+    "transactions": "Thu chi",
+    "plan": "Kế hoạch",
+    "categories": "Danh mục"
+  },
+  "overview": {
     "title": "Tổng quan",
-    "greeting": "Xin chào, {name}!",
-    "subtitle": "Tình hình tài chính của bạn trong nháy mắt.",
-    "comingSoon": "Sắp ra mắt",
-    "sections": {
-      "budget": "Ngân sách tháng",
-      "saving": "Mục tiêu tiết kiệm",
-      "invest": "Đầu tư"
+    "subtitle": "Tình hình tháng này trong nháy mắt.",
+    "income": "Thu nhập",
+    "expense": "Đã chi",
+    "balance": "Còn lại",
+    "empty": {
+      "title": "Cùng bắt đầu tháng mới nhé",
+      "text": "Đặt kế hoạch chi tiêu cho từng danh mục, rồi ghi lại thu chi mỗi ngày.",
+      "plan": "Lập kế hoạch",
+      "add": "Thêm thu hoặc chi"
+    },
+    "improve": {
+      "title": "Chỗ có thể cải thiện",
+      "subtitle": "Thay đổi nhỏ ở đây sẽ giúp bạn nhiều nhất.",
+      "noPlanYet": "Tháng này bạn chưa có kế hoạch, nên chưa biết khoản nào bị vượt.",
+      "makePlan": "Lập kế hoạch",
+      "over": "vượt {amount} ({percent}% kế hoạch). Tháng sau thử chi ít lại một chút, hoặc tăng kế hoạch nếu mức cũ quá chặt.",
+      "unplanned": "{amount} đã chi vào danh mục chưa có kế hoạch. Hãy thêm vào kế hoạch để không bị bất ngờ.",
+      "negativeBalance": "Tháng này bạn chi nhiều hơn thu {amount}. Hãy xem các danh mục ở trên trước nhé.",
+      "allGood": "Tuyệt vời! Tháng này mọi danh mục đều trong kế hoạch."
+    },
+    "planVsReal": {
+      "title": "Kế hoạch và thực chi",
+      "summary": "Đã chi {spent} trên {planned} kế hoạch",
+      "editPlan": "Sửa kế hoạch",
+      "left": "Còn {amount}",
+      "overBy": "Vượt {amount}",
+      "noPlan": "Danh mục này chưa có kế hoạch"
     }
+  },
+  "transactions": {
+    "title": "Thu chi",
+    "subtitle": "Ghi lại tiền vào, tiền ra ngay khi phát sinh.",
+    "addTitle": "Thêm mới",
+    "listTitle": "Tháng này ({count})",
+    "empty": "Tháng này chưa có ghi chép nào.",
+    "delete": "Xóa",
+    "confirmDelete": "Xóa khoản này?",
+    "form": {
+      "kind": "Loại",
+      "expense": "Khoản chi",
+      "income": "Khoản thu",
+      "category": "Danh mục",
+      "amount": "Số tiền",
+      "date": "Ngày",
+      "note": "Ghi chú (không bắt buộc)",
+      "notePlaceholder": "Ví dụ: Ăn trưa với bạn",
+      "submit": "Lưu",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu!"
+    }
+  },
+  "plan": {
+    "title": "Kế hoạch tháng",
+    "subtitle": "Bạn muốn chi bao nhiêu cho mỗi danh mục?",
+    "copyHint": "Tháng này chưa có kế hoạch. Dùng lại kế hoạch tháng trước nhé?",
+    "copy": "Chép từ tháng trước",
+    "lastMonth": "Tháng trước: {amount}",
+    "total": "Tổng kế hoạch:",
+    "save": "Lưu kế hoạch",
+    "saving": "Đang lưu...",
+    "saved": "Đã lưu!"
+  },
+  "categories": {
+    "title": "Danh mục",
+    "subtitle": "Đổi tên, ẩn hoặc thêm danh mục của riêng bạn.",
+    "expense": "Khoản chi",
+    "income": "Khoản thu",
+    "addTitle": "Danh mục mới",
+    "kind": "Loại",
+    "name": "Tên",
+    "namePlaceholder": "Ví dụ: Thú cưng",
+    "icon": "Biểu tượng",
+    "color": "Màu",
+    "add": "Thêm danh mục",
+    "added": "Đã thêm!",
+    "saving": "Đang lưu...",
+    "rename": "Đổi tên",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "hide": "Ẩn",
+    "show": "Hiện lại",
+    "hidden": "đã ẩn"
+  },
+  "budgetErrors": {
+    "invalidAmount": "Vui lòng nhập số tiền lớn hơn 0.",
+    "invalidInput": "Thông tin còn thiếu hoặc chưa hợp lệ.",
+    "saveFailed": "Chưa lưu được. Vui lòng thử lại."
   }
 }

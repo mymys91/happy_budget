@@ -25,7 +25,10 @@ src/
   app/                 Pages (each folder = one URL)
     (auth)/            Login, sign-up and their server actions
     auth/callback/     Landing page for the email confirmation link
-    dashboard/         Signed-in home
+    dashboard/         Signed-in area: overview report, transactions, plan, categories
+                       (actions.ts holds every write; each page folder has its own client forms)
+  lib/budget/          Pure budget logic (months, VND parsing, plan-vs-real report) + data loading
+  components/budget/   Shared budget UI (category icon, money input, month switcher, nav)
   components/          Shared UI; components/ui holds the basic building blocks
   i18n/                Language settings (language is stored in a cookie, not the URL)
   lib/supabase/        Supabase clients for browser, server and middleware

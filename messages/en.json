@@ -72,15 +72,123 @@
       "checkEmail": "Almost done! We sent you an email. Click the link inside to activate your account."
     }
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "greeting": "Hello, {name}!",
-    "subtitle": "Here is your money at a glance.",
-    "comingSoon": "Coming soon",
-    "sections": {
-      "budget": "Monthly budget",
-      "saving": "Savings goals",
-      "invest": "Investments"
+  "presets": {
+    "salary": "Salary",
+    "bonus": "Bonus",
+    "otherIncome": "Other income",
+    "food": "Eating out & coffee",
+    "market": "Groceries",
+    "housing": "Rent & housing",
+    "utilities": "Electricity, water & internet",
+    "transport": "Fuel & transport",
+    "kids": "Kids",
+    "health": "Health",
+    "shopping": "Shopping",
+    "entertainment": "Fun & travel",
+    "family": "Family & gifts",
+    "education": "Learning",
+    "otherExpense": "Other"
+  },
+  "month": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "backToCurrent": "Back to this month"
+  },
+  "dashboardNav": {
+    "label": "Budget menu",
+    "overview": "Overview",
+    "transactions": "Income & expenses",
+    "plan": "Plan",
+    "categories": "Categories"
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "Your month at a glance.",
+    "income": "Income",
+    "expense": "Spent",
+    "balance": "Left over",
+    "empty": {
+      "title": "Let's start this month",
+      "text": "Set a spending plan for each category, then log your income and expenses as they happen.",
+      "plan": "Make my plan",
+      "add": "Add income or expense"
+    },
+    "improve": {
+      "title": "Where you can do better",
+      "subtitle": "Small changes here make the biggest difference.",
+      "noPlanYet": "You have no plan for this month yet, so we can't tell what went over.",
+      "makePlan": "Make a plan",
+      "over": "{amount} over plan ({percent}% of plan). Try to spend less here next month, or raise the plan if it was too tight.",
+      "unplanned": "{amount} went to categories with no plan. Add them to your plan so nothing surprises you.",
+      "negativeBalance": "You spent {amount} more than you earned this month. Look at the categories above first.",
+      "allGood": "Wonderful! Every category is within plan this month."
+    },
+    "planVsReal": {
+      "title": "Plan vs. real",
+      "summary": "Spent {spent} of {planned} planned",
+      "editPlan": "Edit plan",
+      "left": "{amount} left",
+      "overBy": "Over by {amount}",
+      "noPlan": "No plan for this category"
     }
+  },
+  "transactions": {
+    "title": "Income & expenses",
+    "subtitle": "Log money in and out as it happens.",
+    "addTitle": "Add new",
+    "listTitle": "This month ({count})",
+    "empty": "Nothing logged this month yet.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this entry?",
+    "form": {
+      "kind": "Type",
+      "expense": "Expense",
+      "income": "Income",
+      "category": "Category",
+      "amount": "Amount",
+      "date": "Date",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. Lunch with friends",
+      "submit": "Save",
+      "saving": "Saving...",
+      "saved": "Saved!"
+    }
+  },
+  "plan": {
+    "title": "Monthly plan",
+    "subtitle": "How much do you want to spend in each category?",
+    "copyHint": "No plan for this month yet. Start from last month's plan?",
+    "copy": "Copy last month",
+    "lastMonth": "Last month: {amount}",
+    "total": "Total planned:",
+    "save": "Save plan",
+    "saving": "Saving...",
+    "saved": "Saved!"
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "Rename, hide or add your own categories.",
+    "expense": "Expenses",
+    "income": "Income",
+    "addTitle": "New category",
+    "kind": "Type",
+    "name": "Name",
+    "namePlaceholder": "e.g. Pets",
+    "icon": "Icon",
+    "color": "Color",
+    "add": "Add category",
+    "added": "Added!",
+    "saving": "Saving...",
+    "rename": "Rename",
+    "save": "Save",
+    "cancel": "Cancel",
+    "hide": "Hide",
+    "show": "Show again",
+    "hidden": "hidden"
+  },
+  "budgetErrors": {
+    "invalidAmount": "Please enter an amount greater than 0.",
+    "invalidInput": "Some information is missing or not valid.",
+    "saveFailed": "Could not save. Please try again."
   }
 }
