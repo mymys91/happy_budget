@@ -5,7 +5,7 @@ import { z } from "zod";
 import { failed, invalid, isoDate, money, note, refresh, type ActionState } from "@/lib/action-helpers";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/budget/categories";
 import { parseVndInput } from "@/lib/budget/money";
-import { isMonthKey, monthRange, shiftMonth, type MonthKey } from "@/lib/budget/month";
+import { isMonthKey, isStartDay, monthStart, shiftMonth, type MonthKey } from "@/lib/budget/month";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -69,7 +69,7 @@ export async function deleteTransaction(id: string): Promise<ActionState> {
 export async function savePlan(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const month = monthKey.safeParse(formData.get("month"));
   if (!month.success) return { error: "invalidInput" };
-  const monthStart = monthRange(month.data as MonthKey).start;
+  const planMonth = monthStart(month.data as MonthKey);
 
   const upserts: { month: string; category_id: string; amount: number }[] = [];
   const removals: string[] = [];
@@ -80,7 +80,7 @@ export async function savePlan(_prev: ActionState, formData: FormData): Promise<
     const amount = raw.trim() === "" ? 0 : parseVndInput(raw);
     if (amount === null) return { error: "invalidAmount" };
     if (amount === 0) removals.push(categoryId);
-    else upserts.push({ month: monthStart, category_id: categoryId, amount });
+    else upserts.push({ month: planMonth, category_id: categoryId, amount });
   }
 
   const supabase = await createClient();
@@ -94,7 +94,7 @@ export async function savePlan(_prev: ActionState, formData: FormData): Promise<
     const { error } = await supabase
       .from("monthly_plans")
       .delete()
-      .eq("month", monthStart)
+      .eq("month", planMonth)
       .in("category_id", removals);
     if (error) return failed("clearing plan rows", error);
   }
@@ -106,8 +106,8 @@ export async function savePlan(_prev: ActionState, formData: FormData): Promise<
 /** Copies last month's plan into an empty month, so people don't retype it every month. */
 export async function copyPreviousPlan(month: string): Promise<ActionState> {
   if (!isMonthKey(month)) return { error: "invalidInput" };
-  const target = monthRange(month).start;
-  const source = monthRange(shiftMonth(month, -1)).start;
+  const target = monthStart(month);
+  const source = monthStart(shiftMonth(month, -1));
 
   const supabase = await createClient();
   const [previous, deleted] = await Promise.all([
@@ -198,6 +198,28 @@ export async function setCategoryArchived(id: string, archived: boolean): Promis
   const supabase = await createClient();
   const { error } = await supabase.from("categories").update({ archived }).eq("id", id);
   if (error) return failed("archiving category", error);
+  refresh();
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+/** Day the budget month starts on, e.g. payday. Only changes how dates are grouped; no data moves. */
+export async function saveMonthStartDay(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const day = Number(formData.get("monthStartDay"));
+  if (!isStartDay(day)) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "invalidInput" };
+
+  const { error } = await supabase.from("profiles").update({ month_start_day: day }).eq("id", user.id);
+  if (error) return failed("saving month start day", error);
+
   refresh();
   return { ok: true };
 }

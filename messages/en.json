@@ -9,7 +9,8 @@
   },
   "nav": {
     "login": "Log in",
-    "logout": "Log out"
+    "logout": "Log out",
+    "settings": "Settings"
   },
   "home": {
     "badge": "Free and private",
@@ -308,6 +309,22 @@
       "totalPaid": "Total paid:",
       "totalReceived": "Total received:",
       "submit": "Save",
+      "saving": "Saving...",
+      "saved": "Saved!"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Make the app fit the way you live.",
+    "monthStart": {
+      "title": "Month start day",
+      "description": "Pick your payday so each budget month starts on that day.",
+      "label": "Month starts on",
+      "day": "Day {day}",
+      "example": "Example: \"December\" runs from {start} December to {end} January. Plans, entries and reports all use this range.",
+      "exampleCalendar": "Months follow the calendar, from the 1st to the last day.",
+      "note": "Changing the day loses no data: past entries are only regrouped into the new date ranges. Savings and investments are not affected.",
+      "save": "Save",
       "saving": "Saving...",
       "saved": "Saved!"
     }

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 text-lg font-bold">
+    <Link href="/" className="flex shrink-0 items-center gap-2 text-base font-bold min-[380px]:text-lg">
       <span aria-hidden className="grid size-9 place-items-center rounded-2xl bg-primary text-primary-foreground">
         <PiggyIcon />
       </span>

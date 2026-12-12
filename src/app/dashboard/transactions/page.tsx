@@ -7,8 +7,8 @@ import { MonthSwitcher } from "@/components/budget/month-switcher";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { activeOfKind } from "@/lib/budget/categories";
 import { formatVnd } from "@/lib/budget/money";
-import { currentMonthKey, resolveMonth, todayIso } from "@/lib/budget/month";
-import { loadMonth } from "@/lib/budget/queries";
+import { defaultEntryDate, resolveMonth } from "@/lib/budget/month";
+import { loadMonth, loadMonthStartDay } from "@/lib/budget/queries";
 import type { Transaction } from "@/lib/budget/types";
 import { cn } from "@/lib/utils";
 
@@ -22,19 +22,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const month = resolveMonth((await searchParams).month);
+  const startDay = await loadMonthStartDay();
+  const month = resolveMonth((await searchParams).month, startDay);
   const t = await getTranslations("transactions");
   const format = await getFormatter();
-  const { categories, transactions } = await loadMonth(month);
+  const { categories, transactions } = await loadMonth(month, startDay);
   const byId = new Map(categories.map((c) => [c.id, c]));
 
-  // New entries default to today, or to the 1st when looking at another month.
-  const defaultDate = month === currentMonthKey() ? todayIso() : `${month}-01`;
+  // New entries default to today, or to the month's first day when looking at another month.
+  const defaultDate = defaultEntryDate(month, startDay);
 
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
-        <MonthSwitcher month={month} basePath="/dashboard/transactions" />
+        <MonthSwitcher month={month} startDay={startDay} basePath="/dashboard/transactions" />
       </PageHeader>
 
       <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[360px_1fr]">
