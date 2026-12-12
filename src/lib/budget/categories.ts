@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { monthRange, type MonthKey } from "./month";
 import type { Category } from "./types";
 
 /** Built-in categories. Must match seed_default_categories() in supabase/migrations. */
@@ -82,7 +83,29 @@ export function categoryColor(color: string): string {
   return CATEGORY_COLORS[color] ?? CATEGORY_COLORS.gray;
 }
 
-/** Active categories of one kind, in display order. */
+const byOrder = (a: Category, b: Category) => a.sort_order - b.sort_order;
+
+/** Categories people can pick for new entries: not hidden, not deleted. In display order. */
 export function activeOfKind(categories: Category[], kind: Category["kind"]): Category[] {
-  return categories.filter((c) => c.kind === kind && !c.archived).sort((a, b) => a.sort_order - b.sort_order);
+  return categories.filter((c) => c.kind === kind && !c.archived && !c.deleted_from).sort(byOrder);
+}
+
+/** A deleted category still exists in the months before it was deleted. */
+export function existsInMonth(category: Category, month: MonthKey): boolean {
+  return !category.deleted_from || monthRange(month).start < category.deleted_from;
+}
+
+/**
+ * Rows on the plan page for one month: active categories, plus any category that
+ * already has a plan that month (hidden later, or deleted after that month).
+ */
+export function plannableOfKind(
+  categories: Category[],
+  kind: Category["kind"],
+  month: MonthKey,
+  plannedIds: ReadonlySet<string>,
+): Category[] {
+  return categories
+    .filter((c) => c.kind === kind && existsInMonth(c, month) && ((!c.archived && !c.deleted_from) || plannedIds.has(c.id)))
+    .sort(byOrder);
 }

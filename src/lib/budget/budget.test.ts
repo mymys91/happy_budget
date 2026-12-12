@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { activeOfKind, existsInMonth, plannableOfKind } from "./categories";
 import { formatVnd, parseVndInput } from "./money";
 import { currentMonthKey, isMonthKey, monthRange, resolveMonth, shiftMonth } from "./month";
+import { incomeShare } from "./plan";
 import { buildMonthReport, categoryStatus } from "./report";
 import type { Category } from "./types";
 
@@ -51,7 +53,7 @@ describe("money helpers", () => {
 });
 
 function category(id: string, kind: Category["kind"]): Category {
-  return { id, kind, preset: id, name: null, icon: "circle", color: "rose", sort_order: 0, archived: false };
+  return { id, kind, preset: id, name: null, icon: "circle", color: "rose", sort_order: 0, archived: false, deleted_from: null };
 }
 
 describe("buildMonthReport", () => {
@@ -101,5 +103,40 @@ describe("buildMonthReport", () => {
     expect(categoryStatus(100, 100)).toBe("warning");
     expect(categoryStatus(100, 101)).toBe("over");
     expect(categoryStatus(0, 0)).toBe("ok");
+  });
+});
+
+describe("deleted and hidden categories", () => {
+  const food = category("food", "expense");
+  const pets = { ...category("pets", "expense"), deleted_from: "2026-12-01" };
+  const old = { ...category("old", "expense"), archived: true };
+  const all = [food, pets, old];
+
+  it("keeps a deleted category in the months before it was deleted", () => {
+    expect(existsInMonth(pets, "2026-11")).toBe(true);
+    expect(existsInMonth(pets, "2026-12")).toBe(false);
+    expect(existsInMonth(pets, "2027-01")).toBe(false);
+  });
+
+  it("never offers deleted or hidden categories for new entries", () => {
+    expect(activeOfKind(all, "expense").map((c) => c.id)).toEqual(["food"]);
+  });
+
+  it("shows past plans of deleted or hidden categories on the plan page", () => {
+    const planned = new Set(["pets", "old"]);
+    expect(plannableOfKind(all, "expense", "2026-11", planned).map((c) => c.id)).toEqual(["food", "pets", "old"]);
+    expect(plannableOfKind(all, "expense", "2026-12", planned).map((c) => c.id)).toEqual(["food", "old"]);
+    expect(plannableOfKind(all, "expense", "2026-11", new Set()).map((c) => c.id)).toEqual(["food"]);
+  });
+});
+
+describe("incomeShare", () => {
+  it("gives the percent of planned income with one decimal", () => {
+    expect(incomeShare(3_000_000, 20_000_000)).toBe(15);
+    expect(incomeShare(1_000_000, 30_000_000)).toBe(3.3);
+  });
+
+  it("is null when no income is planned", () => {
+    expect(incomeShare(1_000_000, 0)).toBeNull();
   });
 });

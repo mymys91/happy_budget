@@ -11,6 +11,8 @@ export type Category = {
   color: string;
   sort_order: number;
   archived: boolean;
+  /** First month (YYYY-MM-01) the category is deleted from, or null. Older months still show it. */
+  deleted_from: string | null;
 };
 
 export type Transaction = {

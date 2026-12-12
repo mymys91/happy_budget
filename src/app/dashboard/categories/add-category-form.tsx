@@ -8,8 +8,8 @@ import { FormMessage } from "@/components/budget/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/budget/categories";
-import { cn } from "@/lib/utils";
+
+import { CategoryStylePicker } from "./style-picker";
 
 export function AddCategoryForm() {
   const t = useTranslations("categories");
@@ -39,31 +39,7 @@ export function AddCategoryForm() {
         <Input id="name" name="name" maxLength={60} required placeholder={t("namePlaceholder")} />
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t("icon")}</legend>
-        <div className="grid grid-cols-8 gap-1.5">
-          {Object.entries(CATEGORY_ICONS).map(([key, Icon], i) => (
-            <label key={key} className="cursor-pointer">
-              <input type="radio" name="icon" value={key} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="grid aspect-square place-items-center rounded-xl border border-transparent text-muted-foreground peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
-                <Icon className="size-4" />
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t("color")}</legend>
-        <div className="flex gap-2">
-          {Object.entries(CATEGORY_COLORS).map(([key, classes], i) => (
-            <label key={key} className="cursor-pointer">
-              <input type="radio" name="color" value={key} defaultChecked={i === 0} className="peer sr-only" aria-label={key} />
-              <span className={cn("block size-8 rounded-full ring-offset-2 peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring", classes)} />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <CategoryStylePicker />
 
       <FormMessage state={state} success={t("added")} />
 
