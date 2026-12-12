@@ -9,7 +9,8 @@
   },
   "nav": {
     "login": "Đăng nhập",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "settings": "Cài đặt"
   },
   "home": {
     "badge": "Miễn phí và riêng tư",
@@ -308,6 +309,22 @@
       "totalPaid": "Tổng tiền trả:",
       "totalReceived": "Tổng tiền nhận:",
       "submit": "Lưu",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu!"
+    }
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "subtitle": "Điều chỉnh app cho hợp với bạn.",
+    "monthStart": {
+      "title": "Ngày bắt đầu tháng",
+      "description": "Chọn ngày nhận lương để mỗi tháng ngân sách tính từ ngày đó.",
+      "label": "Tháng bắt đầu vào",
+      "day": "Ngày {day}",
+      "example": "Ví dụ: \"Tháng 12\" sẽ tính từ ngày {start}/12 đến ngày {end}/1. Kế hoạch, thu chi và báo cáo đều theo khoảng này.",
+      "exampleCalendar": "Mỗi tháng tính theo lịch, từ ngày 1 đến cuối tháng.",
+      "note": "Đổi ngày không làm mất dữ liệu: các khoản thu chi cũ chỉ được chia lại theo khoảng ngày mới. Tiết kiệm và đầu tư không bị ảnh hưởng.",
+      "save": "Lưu",
       "saving": "Đang lưu...",
       "saved": "Đã lưu!"
     }

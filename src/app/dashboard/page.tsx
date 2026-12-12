@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatVnd } from "@/lib/budget/money";
 import { resolveMonth } from "@/lib/budget/month";
-import { loadMonth } from "@/lib/budget/queries";
+import { loadMonth, loadMonthStartDay } from "@/lib/budget/queries";
 import { buildMonthReport, type CategoryRow } from "@/lib/budget/report";
 import { cn } from "@/lib/utils";
 
@@ -23,16 +23,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const month = resolveMonth((await searchParams).month);
+  const startDay = await loadMonthStartDay();
+  const month = resolveMonth((await searchParams).month, startDay);
   const t = await getTranslations("overview");
-  const { categories, plans, transactions } = await loadMonth(month);
+  const { categories, plans, transactions } = await loadMonth(month, startDay);
   const report = buildMonthReport(categories, plans, transactions);
   const query = `?month=${month}`;
 
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
-        <MonthSwitcher month={month} basePath="/dashboard" />
+        <MonthSwitcher month={month} startDay={startDay} basePath="/dashboard" />
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">

@@ -7,7 +7,7 @@ import { MonthSwitcher } from "@/components/budget/month-switcher";
 import { Button } from "@/components/ui/button";
 import { plannableOfKind } from "@/lib/budget/categories";
 import { resolveMonth, shiftMonth } from "@/lib/budget/month";
-import { loadCategories, loadPlans, loadTransactions } from "@/lib/budget/queries";
+import { loadCategories, loadMonthStartDay, loadPlans, loadTransactions } from "@/lib/budget/queries";
 
 import { PageHeader } from "../page-header";
 import { PlanForm } from "./plan-form";
@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PlanPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const month = resolveMonth((await searchParams).month);
+  const startDay = await loadMonthStartDay();
+  const month = resolveMonth((await searchParams).month, startDay);
   const previous = shiftMonth(month, -1);
   const t = await getTranslations("plan");
 
@@ -26,7 +27,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     loadCategories(),
     loadPlans(month),
     loadPlans(previous),
-    loadTransactions(previous),
+    loadTransactions(previous, startDay),
   ]);
 
   const plannedIds = new Set(plans.map((p) => p.category_id));
@@ -39,7 +40,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
         <div className="flex flex-wrap items-center gap-2">
-          <MonthSwitcher month={month} basePath="/dashboard/plan" />
+          <MonthSwitcher month={month} startDay={startDay} basePath="/dashboard/plan" />
           <Button asChild variant="outline" size="sm">
             <Link href="/dashboard/categories">
               <Tags /> {t("manageCategories")}

@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import { activeOfKind, existsInMonth, plannableOfKind } from "./categories";
 import { formatVnd, parseVndInput } from "./money";
-import { currentMonthKey, isMonthKey, monthRange, resolveMonth, shiftMonth } from "./month";
+import {
+  currentMonthKey,
+  defaultEntryDate,
+  isMonthKey,
+  isStartDay,
+  monthStart,
+  periodLastDay,
+  periodRange,
+  resolveMonth,
+  shiftMonth,
+} from "./month";
 import { incomeShare } from "./plan";
 import { buildMonthReport, categoryStatus } from "./report";
 import type { Category } from "./types";
@@ -20,7 +30,7 @@ describe("month helpers", () => {
   });
 
   it("falls back to the current month for bad input", () => {
-    expect(resolveMonth("nope", new Date("2026-05-10T00:00:00Z"))).toBe("2026-05");
+    expect(resolveMonth("nope", 1, new Date("2026-05-10T00:00:00Z"))).toBe("2026-05");
   });
 
   it("moves across years", () => {
@@ -29,7 +39,35 @@ describe("month helpers", () => {
   });
 
   it("gives a half-open date range", () => {
-    expect(monthRange("2026-12")).toEqual({ start: "2026-12-01", end: "2027-01-01" });
+    expect(periodRange("2026-12")).toEqual({ start: "2026-12-01", end: "2027-01-01" });
+    expect(monthStart("2026-12")).toBe("2026-12-01");
+  });
+});
+
+describe("budget months that start on payday", () => {
+  const dec12 = new Date("2026-12-12T05:00:00Z");
+  const dec19 = new Date("2026-12-19T05:00:00Z");
+
+  it("covers the start day to the day before it next month", () => {
+    expect(periodRange("2026-12", 19)).toEqual({ start: "2026-12-19", end: "2027-01-19" });
+    expect(periodLastDay("2026-12", 19)).toBe("2027-01-18");
+    expect(periodLastDay("2026-02", 1)).toBe("2026-02-28");
+  });
+
+  it("stays in last month's budget month before payday", () => {
+    expect(currentMonthKey(dec12, 19)).toBe("2026-11");
+    expect(currentMonthKey(dec19, 19)).toBe("2026-12");
+    expect(resolveMonth(undefined, 19, dec12)).toBe("2026-11");
+  });
+
+  it("defaults new entries to today, or to the start of another month", () => {
+    expect(defaultEntryDate("2026-11", 19, dec12)).toBe("2026-12-12");
+    expect(defaultEntryDate("2026-10", 19, dec12)).toBe("2026-10-19");
+  });
+
+  it("accepts start days 1 to 28 only", () => {
+    expect([1, 19, 28].every(isStartDay)).toBe(true);
+    expect([0, 29, 1.5, "5"].some(isStartDay)).toBe(false);
   });
 });
 

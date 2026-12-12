@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { monthRange, type MonthKey } from "./month";
+import { monthStart, type MonthKey } from "./month";
 import type { Category } from "./types";
 
 /** Built-in categories. Must match seed_default_categories() in supabase/migrations. */
@@ -92,7 +92,7 @@ export function activeOfKind(categories: Category[], kind: Category["kind"]): Ca
 
 /** A deleted category still exists in the months before it was deleted. */
 export function existsInMonth(category: Category, month: MonthKey): boolean {
-  return !category.deleted_from || monthRange(month).start < category.deleted_from;
+  return !category.deleted_from || monthStart(month) < category.deleted_from;
 }
 
 /**
