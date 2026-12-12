@@ -22,7 +22,14 @@ Everything here uses free plans. You need three free accounts: GitHub (you have 
    - **Redirect URLs**: add `https://<your-vercel-address>/auth/callback` and `http://localhost:3000/auth/callback`.
 
 > Free plan note: Supabase pauses a free project after 7 days without any activity.
-> Opening the app once a week is enough; from step 3 of the plan, the scheduled price check keeps it awake.
+> The **Keep Supabase awake** GitHub Action prevents this. Set it up once:
+>
+> 1. On GitHub open the repo → **Settings → Secrets and variables → Actions → New repository secret**.
+> 2. Add `SUPABASE_URL` (the Project URL) and `SUPABASE_ANON_KEY` (the anon / publishable key).
+> 3. Open the **Actions** tab → **Keep Supabase awake** → **Run workflow** to test it. A green tick means it works.
+>
+> It then runs every day by itself. GitHub turns off scheduled actions in a repo with no new commits
+> for 60 days and sends you an email; click **Enable workflow** in the Actions tab if that happens.
 
 ## 2. Put the app online (Vercel)
 
