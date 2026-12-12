@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Link2 } from "lucide-react";
 
 import { CategoryIcon } from "@/components/budget/category-badge";
 import { CategoryLabel } from "@/components/budget/category-label";
@@ -8,7 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { activeOfKind } from "@/lib/budget/categories";
 import { formatVnd } from "@/lib/budget/money";
 import { defaultEntryDate, resolveMonth } from "@/lib/budget/month";
+import { loadLinkOptions, loadTransactionLinks, type TransactionLink } from "@/lib/budget/link-queries";
 import { loadMonth, loadMonthStartDay } from "@/lib/budget/queries";
+import { companyLabel } from "@/lib/invest/sources";
 import type { Transaction } from "@/lib/budget/types";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +29,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const month = resolveMonth((await searchParams).month, startDay);
   const t = await getTranslations("transactions");
   const format = await getFormatter();
-  const { categories, transactions } = await loadMonth(month, startDay);
+  const [{ categories, transactions }, linkOptions] = await Promise.all([loadMonth(month, startDay), loadLinkOptions()]);
+  const links = await loadTransactionLinks(transactions.map((tx) => tx.id));
+  const assets = await getTranslations("investments.assets");
+  const linkLabel = (link: TransactionLink) =>
+    link.kind === "goal" ? link.name : `${assets(link.asset)} · ${companyLabel(link.company)}`;
   const byId = new Map(categories.map((c) => [c.id, c]));
 
   // New entries default to today, or to the month's first day when looking at another month.
@@ -49,6 +56,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               income={activeOfKind(categories, "income")}
               expense={activeOfKind(categories, "expense")}
               defaultDate={defaultDate}
+              linkOptions={linkOptions}
             />
           </CardContent>
         </Card>
@@ -78,6 +86,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                             <div className="min-w-0 flex-1">
                               <CategoryLabel category={category} className="block truncate text-sm font-semibold" />
                               {tx.note && <p className="truncate text-xs text-muted-foreground">{tx.note}</p>}
+                              {links.has(tx.id) && (
+                                <p className="flex items-center gap-1 truncate text-xs font-medium text-primary">
+                                  <Link2 className="size-3.5 shrink-0" />
+                                  {t("linkedTo", { target: linkLabel(links.get(tx.id)!) })}
+                                </p>
+                              )}
                             </div>
                             <span className={cn("shrink-0 text-sm font-bold tabular-nums", isIncome ? "text-secondary-foreground" : "text-foreground")}>
                               {isIncome ? "+" : "−"}

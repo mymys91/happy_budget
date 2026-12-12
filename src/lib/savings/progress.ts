@@ -15,6 +15,8 @@ export type SavingsEntry = {
   amount: number; // positive = saved, negative = taken out
   occurred_on: string;
   note: string | null;
+  /** Set when an expense in Income & expenses paid into the goal. */
+  transaction_id: string | null;
 };
 
 export type GoalProgress = {

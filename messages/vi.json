@@ -141,7 +141,7 @@
     "listTitle": "Tháng này ({count})",
     "empty": "Tháng này chưa có ghi chép nào.",
     "delete": "Xóa",
-    "confirmDelete": "Xóa khoản này?",
+    "confirmDelete": "Xóa khoản này? Nếu khoản này dành cho mục tiêu hay khoản đầu tư, phần góp/lần mua đi kèm cũng bị xóa.",
     "form": {
       "kind": "Loại",
       "expense": "Khoản chi",
@@ -153,8 +153,16 @@
       "notePlaceholder": "Ví dụ: Ăn trưa với bạn",
       "submit": "Lưu",
       "saving": "Đang lưu...",
-      "saved": "Đã lưu!"
-    }
+      "saved": "Đã lưu!",
+      "link": "Dành cho (không bắt buộc)",
+      "noLink": "Không liên kết",
+      "linkGoals": "Mục tiêu tiết kiệm",
+      "linkInvestments": "Đầu tư",
+      "linkQuantity": "Số lượng mua",
+      "linkUnit": "Đơn vị",
+      "linkInvestHint": "Sẽ ghi thêm một lần mua ở trang Đầu tư với số tiền này."
+    },
+    "linkedTo": "→ {target}"
   },
   "plan": {
     "title": "Kế hoạch tháng",
@@ -246,33 +254,43 @@
       "submit": "Thêm mục tiêu",
       "saving": "Đang lưu...",
       "added": "Đã thêm mục tiêu!"
-    }
+    },
+    "editEntry": "Sửa",
+    "linked": "Từ khoản chi ở Thu chi",
+    "linkedEditNote": "Khoản này đến từ một khoản chi ở Thu chi, số tiền và ngày của khoản chi cũng sẽ được sửa theo."
   },
   "investments": {
     "title": "Đầu tư",
-    "subtitle": "Bạc của bạn theo từng công ty, tính theo giá mua vào hôm nay.",
-    "empty": "Chưa có khoản đầu tư nào. Thêm lần mua bạc đầu tiên ở bên cạnh nhé.",
+    "subtitle": "Bạc, vàng, crypto, cổ phiếu, chứng chỉ quỹ… tính lãi lỗ theo giá hôm nay.",
+    "empty": "Chưa có khoản đầu tư nào. Thêm lần mua đầu tiên ở bên cạnh nhé.",
     "addTitle": "Thêm lần mua hoặc bán",
-    "luong": "{amount} lượng",
     "summary": {
-      "silverHeld": "Bạc đang giữ",
       "cost": "Vốn",
       "value": "Giá trị hôm nay",
       "unrealized": "Lãi nếu bán hôm nay",
       "realized": "Lãi đã chốt",
-      "unpricedNote": "Công ty chưa có giá tự động được tính theo giá vốn."
+      "unpricedNote": "Khoản chưa có giá được tính theo giá vốn. Bấm \"Cập nhật giá\" để nhập giá hôm nay.",
+      "allTitle": "Tổng tài sản đầu tư",
+      "held": "Đang giữ {quantity}"
     },
     "holding": {
-      "avgCost": "vốn TB {price}/lượng",
+      "avgCost": "vốn TB {price}/{unit}",
       "cost": "Vốn",
       "value": "Giá trị hôm nay",
       "unrealized": "Lãi nếu bán hôm nay",
       "realized": "Lãi đã chốt khi bán",
       "bought": "Tổng đã mua",
       "sold": "Tổng đã bán",
-      "buyBack": "Giá mua vào /lượng",
+      "buyBack": "Giá mua vào /{unit}",
       "noPrice": "Chưa có giá",
-      "oversold": "Có lúc bạn bán nhiều hơn số đang giữ. Hãy kiểm tra lại các lần ghi."
+      "oversold": "Có lúc bạn bán nhiều hơn số đang giữ. Hãy kiểm tra lại các lần ghi.",
+      "price": "Giá hôm nay /{unit}",
+      "priceUpdated": "Bạn cập nhật {date}",
+      "autoPrice": "Giá tự động {date}",
+      "updatePrice": "Cập nhật giá",
+      "priceLabel": "Giá hôm nay cho 1 {unit}",
+      "savePrice": "Lưu giá",
+      "cancel": "Hủy"
     },
     "prices": {
       "title": "Giá bạc hôm nay",
@@ -285,32 +303,57 @@
       "title": "Tất cả lần mua bán",
       "buy": "Mua",
       "sell": "Bán",
-      "unit": "lượng",
-      "perLuong": "{price}/lượng",
       "delete": "Xóa",
-      "confirmDelete": "Xóa lần ghi này?"
+      "confirmDelete": "Xóa lần ghi này?",
+      "perUnit": "{price}/{unit}"
     },
     "form": {
       "side": "Loại",
       "buy": "Mua",
       "sell": "Bán",
       "company": "Công ty",
-      "otherCompany": "Công ty khác…",
-      "otherPlaceholder": "Tên công ty",
+      "otherCompany": "Tên khác…",
       "quantity": "Số lượng",
       "unit": "Đơn vị",
-      "luong": "lượng",
-      "kg": "kg",
-      "pricePerLuong": "Giá mỗi lượng",
-      "pricePerKg": "Giá mỗi kg",
       "date": "Ngày",
       "note": "Ghi chú (không bắt buộc)",
-      "notePlaceholder": "Ví dụ: Mua tại cửa hàng Trần Nhân Tông",
+      "notePlaceholder": "Ví dụ: Mua tại cửa hàng",
       "totalPaid": "Tổng tiền trả:",
       "totalReceived": "Tổng tiền nhận:",
       "submit": "Lưu",
       "saving": "Đang lưu...",
-      "saved": "Đã lưu!"
+      "saved": "Đã lưu!",
+      "asset": "Loại tài sản",
+      "names": {
+        "company": "Công ty",
+        "coin": "Đồng coin",
+        "ticker": "Mã",
+        "name": "Tên"
+      },
+      "namePlaceholders": {
+        "company": "Ví dụ: SJC, Bảo Tín Minh Châu",
+        "coin": "Ví dụ: BTC, ETH",
+        "ticker": "Ví dụ: FPT, VESAF",
+        "name": "Tên khoản đầu tư"
+      },
+      "pricePer": "Giá mỗi {unit}"
+    },
+    "assets": {
+      "silver": "Bạc",
+      "gold": "Vàng",
+      "crypto": "Crypto",
+      "stock": "Cổ phiếu",
+      "fund": "Chứng chỉ quỹ",
+      "other": "Khác"
+    },
+    "units": {
+      "luong": "lượng",
+      "kg": "kg",
+      "chi": "chỉ",
+      "coin": "coin",
+      "share": "cổ phiếu",
+      "fundUnit": "CCQ",
+      "unit": "đơn vị"
     }
   },
   "settings": {

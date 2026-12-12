@@ -141,7 +141,7 @@
     "listTitle": "This month ({count})",
     "empty": "Nothing logged this month yet.",
     "delete": "Delete",
-    "confirmDelete": "Delete this entry?",
+    "confirmDelete": "Delete this entry? If it paid for a goal or an investment, that entry is deleted too.",
     "form": {
       "kind": "Type",
       "expense": "Expense",
@@ -153,8 +153,16 @@
       "notePlaceholder": "e.g. Lunch with friends",
       "submit": "Save",
       "saving": "Saving...",
-      "saved": "Saved!"
-    }
+      "saved": "Saved!",
+      "link": "Pays for (optional)",
+      "noLink": "Nothing",
+      "linkGoals": "Savings goals",
+      "linkInvestments": "Investments",
+      "linkQuantity": "Quantity bought",
+      "linkUnit": "Unit",
+      "linkInvestHint": "A buy with this amount is added on the Investments page."
+    },
+    "linkedTo": "→ {target}"
   },
   "plan": {
     "title": "Monthly plan",
@@ -246,33 +254,43 @@
       "submit": "Add goal",
       "saving": "Saving...",
       "added": "Goal added!"
-    }
+    },
+    "editEntry": "Edit",
+    "linked": "From an expense in Income & expenses",
+    "linkedEditNote": "This came from an expense in Income & expenses; that expense's amount and date change too."
   },
   "investments": {
     "title": "Investments",
-    "subtitle": "Your silver by company, valued at today's buy-back price.",
-    "empty": "No investments yet. Add your first silver purchase on the right.",
+    "subtitle": "Silver, gold, crypto, stocks, funds… with profit at today's prices.",
+    "empty": "No investments yet. Add your first buy on the side.",
     "addTitle": "Add a buy or sell",
-    "luong": "{amount} lượng",
     "summary": {
-      "silverHeld": "Silver you hold",
       "cost": "Cost",
       "value": "Worth today",
       "unrealized": "Profit if sold today",
       "realized": "Profit already earned",
-      "unpricedNote": "Companies without an automatic price are counted at cost."
+      "unpricedNote": "Holdings without a price count at cost. Use \"Update price\" to enter today's price.",
+      "allTitle": "All investments",
+      "held": "Holding {quantity}"
     },
     "holding": {
-      "avgCost": "avg. {price}/lượng",
+      "avgCost": "avg cost {price}/{unit}",
       "cost": "Cost",
       "value": "Worth today",
       "unrealized": "Profit if sold today",
       "realized": "Earned from sells",
       "bought": "Total bought",
       "sold": "Total sold",
-      "buyBack": "Buy-back price /lượng",
+      "buyBack": "Buy-back price /{unit}",
       "noPrice": "No price",
-      "oversold": "You sold more than you held at some point. Please check your entries."
+      "oversold": "You sold more than you held at some point. Please check your entries.",
+      "price": "Today's price /{unit}",
+      "priceUpdated": "You updated it {date}",
+      "autoPrice": "Automatic price {date}",
+      "updatePrice": "Update price",
+      "priceLabel": "Today's price for 1 {unit}",
+      "savePrice": "Save price",
+      "cancel": "Cancel"
     },
     "prices": {
       "title": "Today's silver prices",
@@ -285,32 +303,57 @@
       "title": "All buys and sells",
       "buy": "Buy",
       "sell": "Sell",
-      "unit": "lượng",
-      "perLuong": "{price}/lượng",
       "delete": "Delete",
-      "confirmDelete": "Delete this entry?"
+      "confirmDelete": "Delete this entry?",
+      "perUnit": "{price}/{unit}"
     },
     "form": {
       "side": "Type",
       "buy": "Buy",
       "sell": "Sell",
       "company": "Company",
-      "otherCompany": "Other company…",
-      "otherPlaceholder": "Company name",
+      "otherCompany": "Other…",
       "quantity": "Quantity",
       "unit": "Unit",
-      "luong": "lượng",
-      "kg": "kg",
-      "pricePerLuong": "Price per lượng",
-      "pricePerKg": "Price per kg",
       "date": "Date",
       "note": "Note (optional)",
-      "notePlaceholder": "e.g. Bought at the shop on Trần Nhân Tông",
+      "notePlaceholder": "e.g. Bought at the shop",
       "totalPaid": "Total paid:",
       "totalReceived": "Total received:",
       "submit": "Save",
       "saving": "Saving...",
-      "saved": "Saved!"
+      "saved": "Saved!",
+      "asset": "Asset",
+      "names": {
+        "company": "Company",
+        "coin": "Coin",
+        "ticker": "Ticker",
+        "name": "Name"
+      },
+      "namePlaceholders": {
+        "company": "e.g. SJC, Bao Tin Minh Chau",
+        "coin": "e.g. BTC, ETH",
+        "ticker": "e.g. FPT, VESAF",
+        "name": "Investment name"
+      },
+      "pricePer": "Price per {unit}"
+    },
+    "assets": {
+      "silver": "Silver",
+      "gold": "Gold",
+      "crypto": "Crypto",
+      "stock": "Stocks",
+      "fund": "Fund certificates",
+      "other": "Other"
+    },
+    "units": {
+      "luong": "lượng",
+      "kg": "kg",
+      "chi": "chỉ",
+      "coin": "coins",
+      "share": "shares",
+      "fundUnit": "units",
+      "unit": "units"
     }
   },
   "settings": {

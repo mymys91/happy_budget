@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { activeOfKind, existsInMonth, plannableOfKind } from "./categories";
+import { encodeLink, parseLink } from "./links";
 import { formatVnd, parseVndInput } from "./money";
 import {
   currentMonthKey,
@@ -176,5 +177,20 @@ describe("incomeShare", () => {
 
   it("is null when no income is planned", () => {
     expect(incomeShare(1_000_000, 0)).toBeNull();
+  });
+});
+
+describe("expense links", () => {
+  it("round-trips goals and investments", () => {
+    expect(parseLink(encodeLink({ kind: "goal", goalId: "g1" }))).toEqual({ kind: "goal", goalId: "g1" });
+    expect(parseLink(encodeLink({ kind: "invest", asset: "crypto", company: "BTC" }))).toEqual({ kind: "invest", asset: "crypto", company: "BTC" });
+    expect(parseLink("invest:other:Quỹ: hưu trí")).toEqual({ kind: "invest", asset: "other", company: "Quỹ: hưu trí" });
+  });
+
+  it("treats empty as no link and rejects junk", () => {
+    expect(parseLink("")).toBe("none");
+    expect(parseLink("invest:bond:X")).toBeNull();
+    expect(parseLink("goal:")).toBeNull();
+    expect(parseLink("hello")).toBeNull();
   });
 });

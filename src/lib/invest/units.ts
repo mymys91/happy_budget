@@ -1,20 +1,19 @@
-import { LUONG_PER_KG } from "./sources";
-
-export type QuantityUnit = "luong" | "kg";
+import { ASSET_CONFIG, UNIT_SIZE, type Asset, type QuantityUnit } from "./assets";
 
 /**
  * Reads a quantity typed by a person: "2", "2,5" (Vietnamese decimal comma) or "2.5".
- * Returns null for anything that is not a positive number with at most 3 decimals.
+ * Returns null for anything that is not a positive number with at most `maxDecimals` decimals.
  */
-export function parseQuantityInput(value: string): number | null {
+export function parseQuantityInput(value: string, maxDecimals = 3): number | null {
   const normalized = value.trim().replace(",", ".");
-  if (!/^\d+(\.\d{1,3})?$/.test(normalized)) return null;
+  const pattern = maxDecimals > 0 ? new RegExp(`^\\d+(\\.\\d{1,${maxDecimals}})?$`) : /^\d+$/;
+  if (!pattern.test(normalized)) return null;
   const quantity = Number(normalized);
-  return quantity > 0 && quantity <= 1_000_000 ? quantity : null;
+  return quantity > 0 && quantity <= 1_000_000_000 ? quantity : null;
 }
 
-/** Converts a quantity to lượng, rounded to 3 decimals as stored in the database. */
-export function toLuong(quantity: number, unit: QuantityUnit): number {
-  const luong = unit === "kg" ? quantity * LUONG_PER_KG : quantity;
-  return Math.round(luong * 1000) / 1000;
+/** Converts a typed quantity to the asset's base unit, rounded as stored in the database. */
+export function toBaseQuantity(quantity: number, unit: QuantityUnit, asset: Asset): number {
+  const factor = 10 ** ASSET_CONFIG[asset].decimals;
+  return Math.round(quantity * UNIT_SIZE[unit] * factor) / factor;
 }

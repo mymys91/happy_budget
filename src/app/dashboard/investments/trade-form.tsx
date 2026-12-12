@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-helpers";
 import { formatVnd, parseVndInput } from "@/lib/budget/money";
+import { ASSET_CONFIG, ASSETS, type Asset, type QuantityUnit } from "@/lib/invest/assets";
 import { PRICE_SOURCES } from "@/lib/invest/sources";
-import { parseQuantityInput, type QuantityUnit } from "@/lib/invest/units";
+import { parseQuantityInput } from "@/lib/invest/units";
 import { cn } from "@/lib/utils";
 
 import { addTrade } from "./actions";
@@ -19,15 +20,29 @@ import { addTrade } from "./actions";
 const selectClass =
   "h-11 w-full rounded-xl border border-border bg-card px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
-export function TradeForm({ today, customCompanies }: { today: string; customCompanies: string[] }) {
-  const t = useTranslations("investments.form");
+/** Holdings the user already has, per asset, so repeat buys are one tap. */
+export type KnownNames = Partial<Record<Asset, string[]>>;
+
+/** Silver can pick the companies we fetch prices for; other assets start from what the user has. */
+function nameOptions(asset: Asset, known: KnownNames): { value: string; label: string }[] {
+  const fetched = asset === "silver" ? Object.entries(PRICE_SOURCES).map(([key, s]) => ({ value: key, label: s.label })) : [];
+  const own = (known[asset] ?? []).filter((n) => !(n in PRICE_SOURCES)).map((n) => ({ value: n, label: n }));
+  return [...fetched, ...own];
+}
+
+export function TradeForm({ today, known }: { today: string; known: KnownNames }) {
+  const t = useTranslations("investments");
+  const f = useTranslations("investments.form");
+  const [asset, setAsset] = useState<Asset>("silver");
   const [side, setSide] = useState<"buy" | "sell">("buy");
-  const [company, setCompany] = useState<string>("phuquy");
-  const [unit, setUnit] = useState<QuantityUnit>("luong");
+  const options = nameOptions(asset, known);
+  const [company, setCompany] = useState<string>(options[0]?.value ?? "other");
+  const [unit, setUnit] = useState<QuantityUnit>(ASSET_CONFIG.silver.units[0]);
   const [quantity, setQuantity] = useState("");
   const [priceText, setPriceText] = useState("");
   const [state, formAction, isPending] = useActionState<ActionState, FormData>(addTrade, {});
   const [resetKey, setResetKey] = useState(0);
+  const config = ASSET_CONFIG[asset];
 
   useEffect(() => {
     if (state.ok) {
@@ -37,15 +52,21 @@ export function TradeForm({ today, customCompanies }: { today: string; customCom
     }
   }, [state]);
 
+  function changeAsset(next: Asset) {
+    setAsset(next);
+    setCompany(nameOptions(next, known)[0]?.value ?? "other");
+    setUnit(ASSET_CONFIG[next].units[0]);
+  }
+
   // Live total, so people can check it against their receipt before saving.
-  const q = parseQuantityInput(quantity);
+  const q = parseQuantityInput(quantity, config.decimals);
   const p = parseVndInput(priceText);
   const total = q !== null && p !== null ? Math.round(q * p) : null;
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="side" value={side} />
-      <div role="radiogroup" aria-label={t("side")} className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+      <div role="radiogroup" aria-label={f("side")} className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
         {(["buy", "sell"] as const).map((s) => (
           <button
             key={s}
@@ -55,36 +76,55 @@ export function TradeForm({ today, customCompanies }: { today: string; customCom
             onClick={() => setSide(s)}
             className={cn("cursor-pointer rounded-full py-2 text-sm font-semibold transition-colors", side === s ? "bg-card shadow-sm" : "text-muted-foreground")}
           >
-            {t(s)}
+            {f(s)}
           </button>
         ))}
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="company">{t("company")}</Label>
-        <select id="company" name="company" value={company} onChange={(e) => setCompany(e.target.value)} className={selectClass}>
-          {Object.entries(PRICE_SOURCES).map(([key, source]) => (
-            <option key={key} value={key}>
-              {source.label}
+        <Label htmlFor="asset">{f("asset")}</Label>
+        <select id="asset" name="asset" value={asset} onChange={(e) => changeAsset(e.target.value as Asset)} className={selectClass}>
+          {ASSETS.map((a) => (
+            <option key={a} value={a}>
+              {t(`assets.${a}`)}
             </option>
           ))}
-          {customCompanies.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-          <option value="other">{t("otherCompany")}</option>
         </select>
-        {company === "other" && <Input name="otherCompany" maxLength={60} required placeholder={t("otherPlaceholder")} aria-label={t("otherCompany")} />}
       </div>
 
-      <div className="grid grid-cols-[1fr_auto] gap-2">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="company">{f(`names.${config.nameKind}`)}</Label>
+        {options.length > 0 && (
+          <select id="company" name="company" value={company} onChange={(e) => setCompany(e.target.value)} className={selectClass}>
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+            <option value="other">{f("otherCompany")}</option>
+          </select>
+        )}
+        {options.length === 0 && <input type="hidden" name="company" value="other" />}
+        {(company === "other" || options.length === 0) && (
+          <Input
+            key={asset}
+            id={options.length === 0 ? "company" : undefined}
+            name="otherCompany"
+            maxLength={60}
+            required
+            placeholder={f(`namePlaceholders.${config.nameKind}`)}
+            aria-label={f(`names.${config.nameKind}`)}
+          />
+        )}
+      </div>
+
+      <div className={cn("grid gap-2", config.units.length > 1 ? "grid-cols-[1fr_auto]" : "grid-cols-1")}>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="quantity">{t("quantity")}</Label>
+          <Label htmlFor="quantity">{f("quantity")}</Label>
           <Input
             id="quantity"
             name="quantity"
-            inputMode="decimal"
+            inputMode={config.decimals > 0 ? "decimal" : "numeric"}
             autoComplete="off"
             required
             placeholder="1"
@@ -93,41 +133,48 @@ export function TradeForm({ today, customCompanies }: { today: string; customCom
             className="text-right tabular-nums"
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="unit">{t("unit")}</Label>
-          <select id="unit" name="unit" value={unit} onChange={(e) => setUnit(e.target.value as QuantityUnit)} className={selectClass}>
-            <option value="luong">{t("luong")}</option>
-            <option value="kg">{t("kg")}</option>
-          </select>
-        </div>
+        {config.units.length > 1 ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="unit">{f("unit")}</Label>
+            <select id="unit" name="unit" value={unit} onChange={(e) => setUnit(e.target.value as QuantityUnit)} className={selectClass}>
+              {config.units.map((u) => (
+                <option key={u} value={u}>
+                  {t(`units.${u}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <input type="hidden" name="unit" value={unit} />
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="unitPrice">{unit === "kg" ? t("pricePerKg") : t("pricePerLuong")}</Label>
+        <Label htmlFor="unitPrice">{f("pricePer", { unit: t(`units.${unit}`) })}</Label>
         <div onInput={(e) => setPriceText((e.target as HTMLInputElement).value)}>
           <MoneyInput key={resetKey} id="unitPrice" name="unitPrice" placeholder="0" required />
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="occurredOn">{t("date")}</Label>
+        <Label htmlFor="occurredOn">{f("date")}</Label>
         <Input id="occurredOn" name="occurredOn" type="date" defaultValue={today} required />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="trade-note">{t("note")}</Label>
-        <Input key={`note-${resetKey}`} id="trade-note" name="note" maxLength={200} placeholder={t("notePlaceholder")} />
+        <Label htmlFor="trade-note">{f("note")}</Label>
+        <Input key={`note-${resetKey}`} id="trade-note" name="note" maxLength={200} placeholder={f("notePlaceholder")} />
       </div>
 
       {total !== null && (
         <p className="rounded-2xl bg-muted p-3 text-sm">
-          {side === "buy" ? t("totalPaid") : t("totalReceived")} <b className="tabular-nums">{formatVnd(total)}</b>
+          {side === "buy" ? f("totalPaid") : f("totalReceived")} <b className="tabular-nums">{formatVnd(total)}</b>
         </p>
       )}
 
-      <FormMessage state={state} success={t("saved")} />
+      <FormMessage state={state} success={f("saved")} />
       <Button type="submit" size="lg" disabled={isPending}>
-        {isPending ? t("saving") : t("submit")}
+        {isPending ? f("saving") : f("submit")}
       </Button>
     </form>
   );

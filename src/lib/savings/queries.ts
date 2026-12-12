@@ -14,7 +14,7 @@ export async function loadSavings(): Promise<{ goals: SavingsGoal[]; entries: Sa
       .order("created_at"),
     supabase
       .from("savings_entries")
-      .select("id, goal_id, amount, occurred_on, note")
+      .select("id, goal_id, amount, occurred_on, note, transaction_id")
       .order("occurred_on", { ascending: false })
       .order("created_at", { ascending: false }),
   ]);
