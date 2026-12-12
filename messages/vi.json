@@ -99,7 +99,8 @@
     "overview": "Tổng quan",
     "transactions": "Thu chi",
     "plan": "Kế hoạch",
-    "categories": "Danh mục"
+    "savings": "Tiết kiệm",
+    "investments": "Đầu tư"
   },
   "overview": {
     "title": "Tổng quan",
@@ -163,7 +164,8 @@
     "total": "Tổng kế hoạch:",
     "save": "Lưu kế hoạch",
     "saving": "Đang lưu...",
-    "saved": "Đã lưu!"
+    "saved": "Đã lưu!",
+    "manageCategories": "Danh mục"
   },
   "categories": {
     "title": "Danh mục",
@@ -190,5 +192,116 @@
     "invalidAmount": "Vui lòng nhập số tiền lớn hơn 0.",
     "invalidInput": "Thông tin còn thiếu hoặc chưa hợp lệ.",
     "saveFailed": "Chưa lưu được. Vui lòng thử lại."
+  },
+  "savings": {
+    "title": "Mục tiêu tiết kiệm",
+    "subtitle": "Tích lũy từng chút cho những điều bạn mong muốn.",
+    "totalSaved": "Tổng đã tiết kiệm",
+    "empty": "Chưa có mục tiêu nào. Thêm mục tiêu đầu tiên: du lịch, học phí, quỹ dự phòng…",
+    "addTitle": "Mục tiêu mới",
+    "archived": "Mục tiêu đã xong hoặc đã ẩn ({count})",
+    "restore": "Hiện lại",
+    "archive": "Ẩn mục tiêu",
+    "confirmArchive": "Ẩn mục tiêu này? Số tiền và lịch sử vẫn được giữ lại.",
+    "byDate": "Hạn {date}",
+    "noDeadline": "Không đặt hạn",
+    "ofTarget": "trên {target} ({percent}%)",
+    "reached": "Đã đạt mục tiêu! Giỏi quá.",
+    "overdue": "Đã quá hạn, còn thiếu {amount}.",
+    "perMonth": "Mỗi tháng để dành {amount} trong {months} tháng là đạt.",
+    "remaining": "Còn thiếu {amount}.",
+    "history": "Lịch sử ({count})",
+    "deleteEntry": "Xóa",
+    "confirmDeleteEntry": "Xóa khoản này?",
+    "entry": {
+      "in": "Thêm tiền",
+      "out": "Rút ra",
+      "inTitle": "Thêm tiền vào mục tiêu",
+      "outTitle": "Rút tiền ra",
+      "amount": "Số tiền",
+      "date": "Ngày",
+      "note": "Ghi chú",
+      "notePlaceholder": "Ghi chú (không bắt buộc)",
+      "submit": "Lưu",
+      "saving": "Đang lưu...",
+      "cancel": "Hủy",
+      "saved": "Đã lưu!"
+    },
+    "goalForm": {
+      "name": "Tên mục tiêu",
+      "namePlaceholder": "Ví dụ: Du lịch hè",
+      "target": "Số tiền cần đạt",
+      "deadline": "Hạn hoàn thành (không bắt buộc)",
+      "icon": "Biểu tượng",
+      "color": "Màu",
+      "submit": "Thêm mục tiêu",
+      "saving": "Đang lưu...",
+      "added": "Đã thêm mục tiêu!"
+    }
+  },
+  "investments": {
+    "title": "Đầu tư",
+    "subtitle": "Bạc của bạn theo từng công ty, tính theo giá mua vào hôm nay.",
+    "empty": "Chưa có khoản đầu tư nào. Thêm lần mua bạc đầu tiên ở bên cạnh nhé.",
+    "addTitle": "Thêm lần mua hoặc bán",
+    "luong": "{amount} lượng",
+    "summary": {
+      "silverHeld": "Bạc đang giữ",
+      "cost": "Vốn",
+      "value": "Giá trị hôm nay",
+      "unrealized": "Lãi nếu bán hôm nay",
+      "realized": "Lãi đã chốt",
+      "unpricedNote": "Công ty chưa có giá tự động được tính theo giá vốn."
+    },
+    "holding": {
+      "avgCost": "vốn TB {price}/lượng",
+      "cost": "Vốn",
+      "value": "Giá trị hôm nay",
+      "unrealized": "Lãi nếu bán hôm nay",
+      "realized": "Lãi đã chốt khi bán",
+      "bought": "Tổng đã mua",
+      "sold": "Tổng đã bán",
+      "buyBack": "Giá mua vào /lượng",
+      "noPrice": "Chưa có giá",
+      "oversold": "Có lúc bạn bán nhiều hơn số đang giữ. Hãy kiểm tra lại các lần ghi."
+    },
+    "prices": {
+      "title": "Giá bạc hôm nay",
+      "subtitle": "Tính theo lượng, cập nhật 2 lần mỗi ngày.",
+      "buy": "Mua vào",
+      "sell": "Bán ra",
+      "none": "Chưa có giá. Giá sẽ hiện sau lần cập nhật tới."
+    },
+    "history": {
+      "title": "Tất cả lần mua bán",
+      "buy": "Mua",
+      "sell": "Bán",
+      "unit": "lượng",
+      "perLuong": "{price}/lượng",
+      "delete": "Xóa",
+      "confirmDelete": "Xóa lần ghi này?"
+    },
+    "form": {
+      "side": "Loại",
+      "buy": "Mua",
+      "sell": "Bán",
+      "company": "Công ty",
+      "otherCompany": "Công ty khác…",
+      "otherPlaceholder": "Tên công ty",
+      "quantity": "Số lượng",
+      "unit": "Đơn vị",
+      "luong": "lượng",
+      "kg": "kg",
+      "pricePerLuong": "Giá mỗi lượng",
+      "pricePerKg": "Giá mỗi kg",
+      "date": "Ngày",
+      "note": "Ghi chú (không bắt buộc)",
+      "notePlaceholder": "Ví dụ: Mua tại cửa hàng Trần Nhân Tông",
+      "totalPaid": "Tổng tiền trả:",
+      "totalReceived": "Tổng tiền nhận:",
+      "submit": "Lưu",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu!"
+    }
   }
 }

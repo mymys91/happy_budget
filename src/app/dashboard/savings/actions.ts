@@ -1,0 +1,75 @@
+"use server";
+
+import { z } from "zod";
+
+import { failed, invalid, isoDate, money, note, refresh, type ActionState } from "@/lib/action-helpers";
+import { CATEGORY_COLORS } from "@/lib/budget/categories";
+import { GOAL_ICONS } from "@/lib/savings/icons";
+import { createClient } from "@/lib/supabase/server";
+
+/** Savings goals. Row Level Security and the database foreign keys keep every row the user's own. */
+
+const goalSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  target: money,
+  deadline: z.union([isoDate, z.literal("")]).transform((v) => v || null),
+  icon: z.string().refine((v) => v in GOAL_ICONS),
+  color: z.string().refine((v) => v in CATEGORY_COLORS),
+});
+
+export async function addGoal(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = goalSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return invalid(parsed.error.issues);
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("savings_goals").insert(parsed.data);
+  if (error) return failed("adding savings goal", error);
+
+  refresh();
+  return { ok: true };
+}
+
+export async function setGoalArchived(id: string, archived: boolean): Promise<ActionState> {
+  if (!z.uuid().safeParse(id).success) return { error: "invalidInput" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("savings_goals").update({ archived }).eq("id", id);
+  if (error) return failed("archiving savings goal", error);
+  refresh();
+  return { ok: true };
+}
+
+const entrySchema = z.object({
+  goalId: z.uuid(),
+  direction: z.enum(["in", "out"]),
+  amount: money,
+  occurredOn: isoDate,
+  note,
+});
+
+/** Adds money to a goal ("in") or records money taken out of it ("out"). */
+export async function addSavingsEntry(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = entrySchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return invalid(parsed.error.issues);
+
+  const { goalId, direction, amount, occurredOn, note: entryNote } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.from("savings_entries").insert({
+    goal_id: goalId,
+    amount: direction === "in" ? amount : -amount,
+    occurred_on: occurredOn,
+    note: entryNote,
+  });
+  if (error) return failed("adding savings entry", error);
+
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteSavingsEntry(id: string): Promise<ActionState> {
+  if (!z.uuid().safeParse(id).success) return { error: "invalidInput" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("savings_entries").delete().eq("id", id);
+  if (error) return failed("deleting savings entry", error);
+  refresh();
+  return { ok: true };
+}

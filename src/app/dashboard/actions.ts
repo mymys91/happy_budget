@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { failed, invalid, isoDate, money, note, refresh, type ActionState } from "@/lib/action-helpers";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/budget/categories";
 import { parseVndInput } from "@/lib/budget/money";
 import { isMonthKey, monthRange, shiftMonth, type MonthKey } from "@/lib/budget/month";
@@ -12,34 +12,10 @@ import { createClient } from "@/lib/supabase/server";
  * Server actions for the budget pages.
  * Every write goes through Supabase as the signed-in user, so Row Level Security
  * (and the database foreign keys) stop anyone from touching another user's rows.
- * `error` values are translation keys under "budgetErrors".
  */
-export type ActionState = { ok?: boolean; error?: ActionError };
-export type ActionError = "invalidAmount" | "invalidInput" | "saveFailed";
+export type { ActionError, ActionState } from "@/lib/action-helpers";
 
-const money = z.string().transform((value, ctx) => {
-  const amount = parseVndInput(value);
-  if (amount === null || amount <= 0) {
-    ctx.addIssue({ code: "custom", message: "invalidAmount" });
-    return z.NEVER;
-  }
-  return amount;
-});
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const monthKey = z.string().refine(isMonthKey);
-
-function refresh() {
-  revalidatePath("/dashboard", "layout");
-}
-
-function failed(context: string, error: { message: string; code?: string }): ActionState {
-  console.error(`[budget] ${context} failed`, error);
-  return { error: "saveFailed" };
-}
-
-function invalid(issues: z.core.$ZodIssue[]): ActionState {
-  return { error: issues.some((i) => i.message === "invalidAmount") ? "invalidAmount" : "invalidInput" };
-}
 
 // ---------------------------------------------------------------------------
 // Transactions
@@ -49,7 +25,7 @@ const transactionSchema = z.object({
   categoryId: z.uuid(),
   amount: money,
   occurredOn: isoDate,
-  note: z.string().trim().max(200).optional().transform((v) => v || null),
+  note,
 });
 
 export async function addTransaction(_prev: ActionState, formData: FormData): Promise<ActionState> {

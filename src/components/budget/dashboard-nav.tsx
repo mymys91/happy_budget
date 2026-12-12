@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChartPie, ClipboardList, ReceiptText, Tags } from "lucide-react";
+import { ChartPie, ClipboardList, PiggyBank, ReceiptText, TrendingUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,10 +11,14 @@ const ITEMS = [
   { href: "/dashboard", key: "overview", icon: ChartPie },
   { href: "/dashboard/transactions", key: "transactions", icon: ReceiptText },
   { href: "/dashboard/plan", key: "plan", icon: ClipboardList },
-  { href: "/dashboard/categories", key: "categories", icon: Tags },
+  { href: "/dashboard/savings", key: "savings", icon: PiggyBank },
+  { href: "/dashboard/investments", key: "investments", icon: TrendingUp },
 ] as const;
 
-/** Tabs at the top on computers, a thumb-friendly bar at the bottom on phones. */
+/**
+ * Tabs at the top on computers, a thumb-friendly bar at the bottom on phones.
+ * Categories are reached from the Plan page, to keep the phone bar to five items.
+ */
 export function DashboardNav() {
   const t = useTranslations("dashboardNav");
   const pathname = usePathname();
@@ -24,9 +28,12 @@ export function DashboardNav() {
       aria-label={t("label")}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:static md:border-0 md:bg-transparent md:pb-0"
     >
-      <ul className="mx-auto grid max-w-5xl grid-cols-4 md:flex md:gap-2 md:px-4 md:pt-6">
+      <ul className="mx-auto grid max-w-5xl grid-cols-5 md:flex md:gap-2 md:px-4 md:pt-6">
         {ITEMS.map(({ href, key, icon: Icon }) => {
-          const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+          const active =
+            href === "/dashboard"
+              ? pathname === href
+              : pathname.startsWith(href) || (href === "/dashboard/plan" && pathname.startsWith("/dashboard/categories"));
           return (
             <li key={href}>
               <Link

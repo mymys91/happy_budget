@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+
+import { buildGoalProgress, monthsBetween, type SavingsGoal } from "./progress";
+
+const goal: SavingsGoal = { id: "g", name: "Du lịch", target: 12_000_000, deadline: "2027-06-30", icon: "plane", color: "sky", archived: false };
+
+describe("savings progress", () => {
+  it("counts months, a started month as a whole one", () => {
+    expect(monthsBetween("2026-12-12", "2027-06-30")).toBe(7);
+    expect(monthsBetween("2026-12-12", "2026-12-12")).toBe(0);
+  });
+
+  it("adds deposits and withdrawals and plans the monthly amount", () => {
+    const p = buildGoalProgress(
+      goal,
+      [
+        { id: "1", goal_id: "g", amount: 5_000_000, occurred_on: "2026-11-01", note: null },
+        { id: "2", goal_id: "g", amount: -1_000_000, occurred_on: "2026-11-20", note: null },
+        { id: "3", goal_id: "other", amount: 9_000_000, occurred_on: "2026-11-20", note: null },
+      ],
+      "2026-12-12",
+    );
+    expect(p.saved).toBe(4_000_000);
+    expect(p.remaining).toBe(8_000_000);
+    expect(p.ratio).toBeCloseTo(1 / 3);
+    expect(p.monthsLeft).toBe(7);
+    expect(p.perMonth).toBe(1_142_858);
+    expect(p.entries).toHaveLength(2);
+  });
+
+  it("marks reached and overdue goals", () => {
+    const reached = buildGoalProgress(goal, [{ id: "1", goal_id: "g", amount: 13_000_000, occurred_on: "2026-11-01", note: null }], "2026-12-12");
+    expect(reached.reached).toBe(true);
+    expect(reached.ratio).toBe(1);
+    expect(reached.perMonth).toBe(0);
+
+    const late = buildGoalProgress({ ...goal, deadline: "2026-10-01" }, [], "2026-12-12");
+    expect(late.overdue).toBe(true);
+    expect(late.monthsLeft).toBe(1);
+  });
+});
