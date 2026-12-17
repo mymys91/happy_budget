@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 
 import { signOut } from "@/app/(auth)/actions";
+import { InstallAppCard } from "@/components/pwa/install-app-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { loadMonthStartDay } from "@/lib/budget/queries";
@@ -36,6 +37,8 @@ export default async function SettingsPage() {
         <Section title={t("monthStart.title")} description={t("monthStart.description")}>
           <MonthStartForm startDay={startDay} />
         </Section>
+
+        <InstallAppCard />
 
         <Section title={t("profile.title")} description={t("profile.description", { email: auth.user?.email ?? "" })}>
           <DisplayNameForm displayName={profile?.display_name ?? ""} />
