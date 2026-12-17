@@ -162,7 +162,49 @@
       "linkUnit": "Unit",
       "linkInvestHint": "A buy with this amount is added on the Investments page."
     },
-    "linkedTo": "→ {target}"
+    "linkedTo": "→ {target}",
+    "importLink": "Import card statement"
+  },
+  "statementImport": {
+    "title": "Import card statement",
+    "subtitle": "Add your credit card spending from a PDF, Excel or CSV statement.",
+    "back": "Back to Income & expenses",
+    "pickTitle": "1. Choose the statement file",
+    "pickHint": "PDF, Excel (.xlsx, .xls) or CSV. The file is read on your device and is never uploaded.",
+    "chooseFile": "Choose file",
+    "reading": "Reading the file...",
+    "passwordLabel": "This PDF is locked. Enter its password",
+    "passwordHint": "Banks often use your birthday or ID number. It is only used to open the file here.",
+    "openPdf": "Open",
+    "errors": {
+      "unsupported": "Please choose a PDF, Excel or CSV file.",
+      "passwordNeeded": "This PDF needs a password.",
+      "wrongPassword": "Wrong password. Please try again.",
+      "unreadable": "Could not read this file. Try the Excel or CSV version of the statement if your bank offers one.",
+      "nothingFound": "No transactions were found in this file. Try the Excel or CSV version if your bank offers one."
+    },
+    "reviewTitle": "2. Check and pick categories",
+    "found": "{total} rows found in {file}. Card payments and refunds are left out.",
+    "applyCategory": "Category for ticked rows",
+    "apply": "Apply",
+    "selectAll": "Tick all expenses",
+    "selectNone": "Untick all",
+    "date": "Date",
+    "note": "Description",
+    "amount": "Amount",
+    "category": "Category",
+    "include": "Include this row",
+    "skip": {
+      "payment": "Card payment, not counted",
+      "credit": "Refund or credit, not counted"
+    },
+    "duplicate": "Maybe already saved (same day and amount)",
+    "submit": "Add {count} expenses · {total}",
+    "saving": "Saving...",
+    "saved": "Added {count} expenses.",
+    "viewMonth": "See them in Income & expenses",
+    "another": "Import another file",
+    "noCategories": "You have no expense categories. Add one first."
   },
   "plan": {
     "title": "Monthly plan",
