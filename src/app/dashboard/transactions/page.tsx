@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Link2 } from "lucide-react";
+import Link from "next/link";
+import { FileUp, Link2 } from "lucide-react";
 
 import { CategoryIcon } from "@/components/budget/category-badge";
 import { CategoryLabel } from "@/components/budget/category-label";
 import { MonthSwitcher } from "@/components/budget/month-switcher";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { activeOfKind } from "@/lib/budget/categories";
 import { formatVnd } from "@/lib/budget/money";
@@ -42,7 +44,15 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
-        <MonthSwitcher month={month} startDay={startDay} basePath="/dashboard/transactions" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline">
+            <Link href="/dashboard/transactions/import">
+              <FileUp />
+              {t("importLink")}
+            </Link>
+          </Button>
+          <MonthSwitcher month={month} startDay={startDay} basePath="/dashboard/transactions" />
+        </div>
       </PageHeader>
 
       <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[360px_1fr]">

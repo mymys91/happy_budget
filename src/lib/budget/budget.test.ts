@@ -8,6 +8,7 @@ import {
   defaultEntryDate,
   isMonthKey,
   isStartDay,
+  monthKeyOf,
   monthStart,
   periodLastDay,
   periodRange,
@@ -59,6 +60,12 @@ describe("budget months that start on payday", () => {
     expect(currentMonthKey(dec12, 19)).toBe("2026-11");
     expect(currentMonthKey(dec19, 19)).toBe("2026-12");
     expect(resolveMonth(undefined, 19, dec12)).toBe("2026-11");
+  });
+
+  it("finds the budget month of any date", () => {
+    expect(monthKeyOf("2027-01-05", 19)).toBe("2026-12");
+    expect(monthKeyOf("2026-12-19", 19)).toBe("2026-12");
+    expect(monthKeyOf("2026-12-05")).toBe("2026-12");
   });
 
   it("defaults new entries to today, or to the start of another month", () => {

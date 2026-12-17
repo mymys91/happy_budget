@@ -70,3 +70,9 @@ export function periodLastDay(month: MonthKey, startDay = 1): string {
 export function defaultEntryDate(month: MonthKey, startDay = 1, now: Date = new Date()): string {
   return month === currentMonthKey(now, startDay) ? todayIso(now) : periodRange(month, startDay).start;
 }
+
+/** The budget month a date "YYYY-MM-DD" belongs to. With start day 19, 5 Jan belongs to December. */
+export function monthKeyOf(date: string, startDay = 1): MonthKey {
+  const key = date.slice(0, 7) as MonthKey;
+  return Number(date.slice(8, 10)) < startDay ? shiftMonth(key, -1) : key;
+}

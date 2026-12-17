@@ -12,6 +12,7 @@
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
+    "@e965/xlsx": "^0.20.3",
     "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-slot": "^1.5.0",
     "@supabase/ssr": "^0.12.7",
@@ -21,6 +22,7 @@
     "lucide-react": "^1.79.0",
     "next": "15.5.29",
     "next-intl": "^4.16.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",

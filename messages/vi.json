@@ -162,7 +162,49 @@
       "linkUnit": "Đơn vị",
       "linkInvestHint": "Sẽ ghi thêm một lần mua ở trang Đầu tư với số tiền này."
     },
-    "linkedTo": "→ {target}"
+    "linkedTo": "→ {target}",
+    "importLink": "Nhập sao kê thẻ"
+  },
+  "statementImport": {
+    "title": "Nhập sao kê thẻ tín dụng",
+    "subtitle": "Thêm các khoản chi bằng thẻ tín dụng từ file sao kê PDF, Excel hoặc CSV.",
+    "back": "Quay lại Thu chi",
+    "pickTitle": "1. Chọn file sao kê",
+    "pickHint": "PDF, Excel (.xlsx, .xls) hoặc CSV. File được đọc ngay trên máy bạn, không tải lên đâu cả.",
+    "chooseFile": "Chọn file",
+    "reading": "Đang đọc file...",
+    "passwordLabel": "File PDF này có mật khẩu. Nhập mật khẩu để mở",
+    "passwordHint": "Ngân hàng thường dùng ngày sinh hoặc số CCCD. Mật khẩu chỉ dùng để mở file ngay tại đây.",
+    "openPdf": "Mở",
+    "errors": {
+      "unsupported": "Vui lòng chọn file PDF, Excel hoặc CSV.",
+      "passwordNeeded": "File PDF này cần mật khẩu.",
+      "wrongPassword": "Sai mật khẩu. Vui lòng thử lại.",
+      "unreadable": "Không đọc được file này. Nếu ngân hàng có bản Excel hoặc CSV, hãy thử bản đó.",
+      "nothingFound": "Không tìm thấy giao dịch nào trong file. Nếu ngân hàng có bản Excel hoặc CSV, hãy thử bản đó."
+    },
+    "reviewTitle": "2. Kiểm tra và chọn danh mục",
+    "found": "Tìm thấy {total} dòng trong {file}. Dòng thanh toán thẻ và hoàn tiền đã được bỏ qua.",
+    "applyCategory": "Danh mục cho các dòng đã chọn",
+    "apply": "Áp dụng",
+    "selectAll": "Chọn tất cả khoản chi",
+    "selectNone": "Bỏ chọn tất cả",
+    "date": "Ngày",
+    "note": "Nội dung",
+    "amount": "Số tiền",
+    "category": "Danh mục",
+    "include": "Thêm dòng này",
+    "skip": {
+      "payment": "Thanh toán nợ thẻ, không tính",
+      "credit": "Hoàn tiền / ghi có, không tính"
+    },
+    "duplicate": "Có thể đã lưu rồi (trùng ngày và số tiền)",
+    "submit": "Thêm {count} khoản chi · {total}",
+    "saving": "Đang lưu...",
+    "saved": "Đã thêm {count} khoản chi.",
+    "viewMonth": "Xem trong Thu chi",
+    "another": "Nhập file khác",
+    "noCategories": "Bạn chưa có danh mục chi nào. Hãy thêm danh mục trước."
   },
   "plan": {
     "title": "Kế hoạch tháng",
