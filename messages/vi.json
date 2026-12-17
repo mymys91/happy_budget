@@ -10,7 +10,8 @@
   "nav": {
     "login": "Đăng nhập",
     "logout": "Đăng xuất",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "help": "Hướng dẫn"
   },
   "home": {
     "badge": "Miễn phí và riêng tư",
@@ -51,7 +52,8 @@
       "subtitle": "Chỉ mất một phút thôi.",
       "submit": "Đăng ký",
       "switchPrompt": "Đã có tài khoản?",
-      "switchLink": "Đăng nhập"
+      "switchLink": "Đăng nhập",
+      "agree": "Khi đăng ký, bạn đồng ý với <terms>Điều khoản sử dụng</terms> và <privacy>Chính sách quyền riêng tư</privacy>."
     },
     "fields": {
       "displayName": "Tên của bạn",
@@ -400,7 +402,7 @@
   },
   "settings": {
     "title": "Cài đặt",
-    "subtitle": "Điều chỉnh app cho hợp với bạn.",
+    "subtitle": "Ngày bắt đầu tháng, tài khoản và dữ liệu của bạn.",
     "monthStart": {
       "title": "Ngày bắt đầu tháng",
       "description": "Chọn ngày nhận lương để mỗi tháng ngân sách tính từ ngày đó.",
@@ -412,6 +414,195 @@
       "save": "Lưu",
       "saving": "Đang lưu...",
       "saved": "Đã lưu!"
+    },
+    "profile": {
+      "title": "Hồ sơ",
+      "description": "Bạn đăng nhập bằng {email}.",
+      "displayName": "Tên hiển thị",
+      "save": "Lưu",
+      "saving": "Đang lưu...",
+      "saved": "Đã lưu!"
+    },
+    "password": {
+      "title": "Đổi mật khẩu",
+      "description": "Mật khẩu mới cần ít nhất 8 ký tự.",
+      "new": "Mật khẩu mới",
+      "confirm": "Nhập lại mật khẩu mới",
+      "save": "Đổi mật khẩu",
+      "saving": "Đang lưu...",
+      "saved": "Đã đổi mật khẩu!",
+      "errors": {
+        "tooShort": "Mật khẩu cần ít nhất 8 ký tự.",
+        "mismatch": "Hai mật khẩu chưa giống nhau.",
+        "samePassword": "Mật khẩu mới phải khác mật khẩu cũ.",
+        "failed": "Chưa đổi được. Hãy đăng xuất, đăng nhập lại rồi thử lần nữa."
+      }
+    },
+    "export": {
+      "title": "Xuất dữ liệu",
+      "description": "Tải về file CSV, mở được bằng Excel hoặc Google Sheets.",
+      "transactions": "Thu chi",
+      "plans": "Kế hoạch tháng",
+      "savings": "Tiết kiệm",
+      "investments": "Đầu tư"
+    },
+    "delete": {
+      "title": "Xóa tài khoản",
+      "description": "Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu: thu chi, kế hoạch, tiết kiệm, đầu tư. Không thể khôi phục. Nên xuất dữ liệu trước.",
+      "typeToConfirm": "Gõ XOA để xác nhận",
+      "submit": "Xóa vĩnh viễn tài khoản",
+      "deleting": "Đang xóa..."
+    },
+    "privacyLink": "Đọc chính sách quyền riêng tư"
+  },
+  "legal": {
+    "updated": "Cập nhật lần cuối: 12/12/2026",
+    "contactTitle": "Liên hệ",
+    "contactEmail": "Nếu có câu hỏi về dữ liệu hay tài khoản, hãy gửi email tới",
+    "contactSettings": "Bạn có thể tự xuất hoặc xóa toàn bộ dữ liệu bất cứ lúc nào trong phần Cài đặt.",
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "intro": "HappyBudget giúp bạn quản lý chi tiêu, tiết kiệm và đầu tư. Dữ liệu tài chính là chuyện riêng của bạn, nên chúng tôi chỉ lưu những gì cần để app chạy và không ai khác xem được.",
+      "sections": [
+        {
+          "title": "Chúng tôi lưu những gì",
+          "body": [
+            "Tài khoản: email, tên hiển thị và mật khẩu (mật khẩu được mã hóa một chiều, chúng tôi không đọc được).",
+            "Những gì bạn tự nhập: danh mục, kế hoạch tháng, các khoản thu chi, mục tiêu tiết kiệm, các lần mua bán đầu tư, giá bạn tự cập nhật và các cài đặt như ngôn ngữ, ngày bắt đầu tháng."
+          ]
+        },
+        {
+          "title": "Ai xem được dữ liệu của bạn",
+          "body": [
+            "Chỉ bạn. Mỗi dòng dữ liệu gắn với tài khoản của bạn, và cơ sở dữ liệu tự chặn mọi truy cập từ tài khoản khác (Row Level Security). Kể cả khi app có lỗi, người dùng khác cũng không đọc được ngân sách của bạn.",
+            "Chúng tôi không bán, không chia sẻ dữ liệu cho bên thứ ba và không dùng dữ liệu của bạn để quảng cáo."
+          ]
+        },
+        {
+          "title": "Dữ liệu được lưu ở đâu",
+          "body": [
+            "Dữ liệu nằm trong cơ sở dữ liệu Supabase (PostgreSQL) và được truyền qua kết nối mã hóa HTTPS. App được chạy trên Vercel. Hai nhà cung cấp này chỉ lưu trữ và vận hành hệ thống cho chúng tôi."
+          ]
+        },
+        {
+          "title": "Cookie",
+          "body": [
+            "App chỉ dùng cookie cần thiết: cookie đăng nhập để giữ bạn đăng nhập, và cookie ngôn ngữ để nhớ bạn chọn Tiếng Việt hay English. Không có cookie quảng cáo hay theo dõi."
+          ]
+        },
+        {
+          "title": "Quyền của bạn",
+          "body": [
+            "Trong Cài đặt, bạn có thể sửa tên, đổi mật khẩu, tải toàn bộ dữ liệu về dạng CSV, và xóa vĩnh viễn tài khoản. Khi xóa, mọi dữ liệu của bạn bị xóa ngay và không thể khôi phục."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "intro": "Khi dùng HappyBudget, bạn đồng ý với những điều sau. Chúng tôi viết ngắn gọn để ai cũng đọc được.",
+      "sections": [
+        {
+          "title": "App miễn phí, dùng như hiện có",
+          "body": [
+            "HappyBudget miễn phí và được cung cấp như hiện có. Chúng tôi cố gắng để app chạy ổn định và tính đúng, nhưng không cam kết app luôn hoạt động hay không bao giờ có lỗi."
+          ]
+        },
+        {
+          "title": "Không phải tư vấn tài chính",
+          "body": [
+            "Các con số, báo cáo và gợi ý trong app chỉ để bạn tham khảo, không phải lời khuyên đầu tư hay tài chính. Bạn tự quyết định và tự chịu trách nhiệm với các quyết định của mình."
+          ]
+        },
+        {
+          "title": "Giá thị trường",
+          "body": [
+            "Giá bạc tự động lấy từ trang công khai của các công ty và có thể chậm hoặc khác giá thực tế tại cửa hàng. Giá các tài sản khác do bạn tự nhập. Hãy kiểm tra với nơi mua bán trước khi giao dịch."
+          ]
+        },
+        {
+          "title": "Tài khoản của bạn",
+          "body": [
+            "Bạn giữ mật khẩu cẩn thận và chịu trách nhiệm cho những gì nhập vào tài khoản của mình. Không dùng app để làm việc trái pháp luật hay cố truy cập dữ liệu của người khác."
+          ]
+        },
+        {
+          "title": "Dữ liệu của bạn",
+          "body": [
+            "Dữ liệu là của bạn. Bạn có thể tải về hoặc xóa bất cứ lúc nào trong Cài đặt. Nên thỉnh thoảng xuất dữ liệu để tự lưu một bản."
+          ]
+        },
+        {
+          "title": "Thay đổi",
+          "body": [
+            "Chúng tôi có thể cập nhật app và các điều khoản này. Khi có thay đổi quan trọng, ngày cập nhật ở đầu trang sẽ được đổi."
+          ]
+        }
+      ]
+    }
+  },
+  "footer": {
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản"
+  },
+  "errorPages": {
+    "notFoundTitle": "Không tìm thấy trang này",
+    "notFoundText": "Có thể đường dẫn bị gõ sai hoặc trang đã được chuyển đi.",
+    "errorTitle": "Có lỗi xảy ra",
+    "errorText": "Trang chưa tải được. Hãy thử lại sau vài giây, nếu vẫn lỗi thì tải lại trang.",
+    "code": "Mã lỗi: {code}",
+    "retry": "Thử lại",
+    "home": "Về trang chủ"
+  },
+  "help": {
+    "title": "Hướng dẫn",
+    "subtitle": "Dùng HappyBudget trong 6 bước đơn giản.",
+    "open": "Mở trang này",
+    "installTitle": "Cài HappyBudget như một ứng dụng",
+    "installText": "Trên điện thoại, mở trang trong trình duyệt. iPhone: bấm Chia sẻ rồi chọn \"Thêm vào MH chính\". Android: bấm menu ⋮ rồi chọn \"Thêm vào màn hình chính\". Biểu tượng chú heo sẽ xuất hiện như một app.",
+    "steps": {
+      "plan": {
+        "title": "Lập kế hoạch tháng",
+        "body": [
+          "Nhập số tiền dự kiến thu (lương, thưởng…) và số tiền muốn chi cho từng danh mục.",
+          "App hiện mỗi khoản chi chiếm bao nhiêu % thu nhập và còn lại bao nhiêu để dành. Tháng sau có thể chép lại kế hoạch tháng trước."
+        ]
+      },
+      "log": {
+        "title": "Ghi thu chi mỗi ngày",
+        "body": [
+          "Mỗi khi có tiền vào hay ra, ghi lại số tiền, danh mục và ngày.",
+          "Nếu khoản chi là để góp vào mục tiêu tiết kiệm hay mua bạc, vàng…, chọn ở ô \"Dành cho\" để app tự cập nhật luôn."
+        ]
+      },
+      "review": {
+        "title": "Xem chỗ bị vượt",
+        "body": [
+          "Trang Tổng quan so sánh kế hoạch với thực chi, báo danh mục nào vượt và vượt bao nhiêu.",
+          "Đọc phần \"Chỗ có thể cải thiện\" để biết nên điều chỉnh gì cho tháng sau."
+        ]
+      },
+      "savings": {
+        "title": "Đặt mục tiêu tiết kiệm",
+        "body": [
+          "Tạo mục tiêu với số tiền cần đạt và hạn hoàn thành.",
+          "App cho biết đã có bao nhiêu, còn cần bao nhiêu và mỗi tháng nên để dành bao nhiêu."
+        ]
+      },
+      "invest": {
+        "title": "Theo dõi đầu tư",
+        "body": [
+          "Ghi từng lần mua, bán bạc, vàng, crypto, cổ phiếu, chứng chỉ quỹ.",
+          "Bấm \"Cập nhật giá\" khi giá thay đổi để thấy lãi lỗ của từng khoản."
+        ]
+      },
+      "settings": {
+        "title": "Cài đặt cho hợp với bạn",
+        "body": [
+          "Chọn ngày bắt đầu tháng theo ngày nhận lương, đổi tên, đổi mật khẩu.",
+          "Bạn có thể tải toàn bộ dữ liệu về dạng CSV hoặc xóa tài khoản bất cứ lúc nào."
+        ]
+      }
     }
   }
 }

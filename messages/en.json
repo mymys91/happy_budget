@@ -10,7 +10,8 @@
   "nav": {
     "login": "Log in",
     "logout": "Log out",
-    "settings": "Settings"
+    "settings": "Settings",
+    "help": "Guide"
   },
   "home": {
     "badge": "Free and private",
@@ -51,7 +52,8 @@
       "subtitle": "It only takes a minute.",
       "submit": "Sign up",
       "switchPrompt": "Already have an account?",
-      "switchLink": "Log in"
+      "switchLink": "Log in",
+      "agree": "By signing up you agree to the <terms>Terms of use</terms> and <privacy>Privacy policy</privacy>."
     },
     "fields": {
       "displayName": "Your name",
@@ -400,7 +402,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Make the app fit the way you live.",
+    "subtitle": "Month start, your account and your data.",
     "monthStart": {
       "title": "Month start day",
       "description": "Pick your payday so each budget month starts on that day.",
@@ -412,6 +414,195 @@
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved!"
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "You sign in with {email}.",
+      "displayName": "Display name",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved!"
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Use at least 8 characters.",
+      "new": "New password",
+      "confirm": "Repeat new password",
+      "save": "Change password",
+      "saving": "Saving...",
+      "saved": "Password changed!",
+      "errors": {
+        "tooShort": "Use at least 8 characters.",
+        "mismatch": "The two passwords don't match.",
+        "samePassword": "The new password must differ from the old one.",
+        "failed": "Couldn't change it. Log out, log in again and retry."
+      }
+    },
+    "export": {
+      "title": "Export your data",
+      "description": "Download CSV files that open in Excel or Google Sheets.",
+      "transactions": "Income & expenses",
+      "plans": "Monthly plans",
+      "savings": "Savings",
+      "investments": "Investments"
+    },
+    "delete": {
+      "title": "Delete account",
+      "description": "Permanently deletes your account and all your data: entries, plans, savings, investments. This cannot be undone. Export your data first.",
+      "typeToConfirm": "Type DELETE to confirm",
+      "submit": "Delete my account forever",
+      "deleting": "Deleting..."
+    },
+    "privacyLink": "Read the privacy policy"
+  },
+  "legal": {
+    "updated": "Last updated: 12 December 2026",
+    "contactTitle": "Contact",
+    "contactEmail": "Questions about your data or account? Email",
+    "contactSettings": "You can export or delete all your data at any time in Settings.",
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "HappyBudget helps you manage spending, savings and investments. Your financial data is private, so we only keep what the app needs to work, and nobody else can see it.",
+      "sections": [
+        {
+          "title": "What we store",
+          "body": [
+            "Your account: email, display name and password (stored as a one-way hash we cannot read).",
+            "What you enter: categories, monthly plans, income and expenses, savings goals, investment trades, prices you type, and settings such as language and month start day."
+          ]
+        },
+        {
+          "title": "Who can see your data",
+          "body": [
+            "Only you. Every row belongs to your account, and the database itself blocks access from any other account (Row Level Security). Even if the app had a bug, other users could not read your budget.",
+            "We do not sell or share your data with third parties, and we do not use it for advertising."
+          ]
+        },
+        {
+          "title": "Where it is stored",
+          "body": [
+            "Data lives in a Supabase (PostgreSQL) database and travels over encrypted HTTPS connections. The app runs on Vercel. These providers only host and run the system for us."
+          ]
+        },
+        {
+          "title": "Cookies",
+          "body": [
+            "Only necessary cookies: a sign-in cookie to keep you logged in, and a language cookie to remember Tiếng Việt or English. No advertising or tracking cookies."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "body": [
+            "In Settings you can change your name and password, download all your data as CSV, and permanently delete your account. Deleting removes all your data immediately and cannot be undone."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "By using HappyBudget you agree to the following. We kept it short so everyone can read it.",
+      "sections": [
+        {
+          "title": "Free, as is",
+          "body": [
+            "HappyBudget is free and provided as is. We work to keep it running and correct, but we cannot promise it will always be available or free of errors."
+          ]
+        },
+        {
+          "title": "Not financial advice",
+          "body": [
+            "Numbers, reports and tips in the app are for your information only, not investment or financial advice. Your decisions are your own."
+          ]
+        },
+        {
+          "title": "Market prices",
+          "body": [
+            "Silver prices come from companies' public websites and may be delayed or differ from in-store prices. Prices of other assets are the ones you type. Check with the seller before trading."
+          ]
+        },
+        {
+          "title": "Your account",
+          "body": [
+            "Keep your password safe; you are responsible for what is entered in your account. Do not use the app for anything illegal or to try to reach other people's data."
+          ]
+        },
+        {
+          "title": "Your data",
+          "body": [
+            "Your data is yours. You can download or delete it at any time in Settings. Exporting a copy now and then is a good idea."
+          ]
+        },
+        {
+          "title": "Changes",
+          "body": [
+            "We may update the app and these terms. When something important changes, the date at the top changes too."
+          ]
+        }
+      ]
+    }
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "errorPages": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The link may be mistyped, or the page has moved.",
+    "errorTitle": "Something went wrong",
+    "errorText": "The page didn't load. Try again in a few seconds, or reload the page.",
+    "code": "Error code: {code}",
+    "retry": "Try again",
+    "home": "Go home"
+  },
+  "help": {
+    "title": "Guide",
+    "subtitle": "Use HappyBudget in 6 simple steps.",
+    "open": "Open this page",
+    "installTitle": "Install HappyBudget like an app",
+    "installText": "On your phone, open the site in the browser. iPhone: tap Share, then \"Add to Home Screen\". Android: tap the ⋮ menu, then \"Add to Home screen\". The piggy icon then opens it like an app.",
+    "steps": {
+      "plan": {
+        "title": "Plan your month",
+        "body": [
+          "Enter the income you expect (salary, bonus…) and how much you want to spend per category.",
+          "The app shows each category's share of income and what is left to save. Next month, copy last month's plan."
+        ]
+      },
+      "log": {
+        "title": "Log income and expenses",
+        "body": [
+          "Whenever money comes in or goes out, note the amount, category and date.",
+          "If an expense pays into a savings goal or buys silver, gold…, pick it under \"Pays for\" and the app updates that too."
+        ]
+      },
+      "review": {
+        "title": "See where you overspent",
+        "body": [
+          "The overview compares your plan with real spending and shows which categories went over, and by how much.",
+          "Read \"Where you can improve\" for what to adjust next month."
+        ]
+      },
+      "savings": {
+        "title": "Set savings goals",
+        "body": [
+          "Create a goal with a target and a deadline.",
+          "The app shows what you have, what is still needed and how much to save each month."
+        ]
+      },
+      "invest": {
+        "title": "Track investments",
+        "body": [
+          "Record each buy and sell of silver, gold, crypto, stocks or fund certificates.",
+          "Use \"Update price\" when the price changes to see your profit on each holding."
+        ]
+      },
+      "settings": {
+        "title": "Make it yours",
+        "body": [
+          "Pick the day your month starts (your payday), change your name or password.",
+          "Download all your data as CSV or delete your account at any time."
+        ]
+      }
     }
   }
 }

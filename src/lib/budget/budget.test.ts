@@ -201,3 +201,12 @@ describe("expense links", () => {
     expect(parseLink("hello")).toBeNull();
   });
 });
+
+describe("CSV export", async () => {
+  const { toCsv } = await import("@/lib/export/csv");
+
+  it("adds a BOM, quotes only where needed and uses CRLF", () => {
+    const csv = toCsv(["date", "note", "amount"], [["2026-12-12", 'Ăn "phở", trà đá', 50000], ["2026-12-13", null, 1]]);
+    expect(csv).toBe('﻿date,note,amount\r\n2026-12-12,"Ăn ""phở"", trà đá",50000\r\n2026-12-13,,1\r\n');
+  });
+});

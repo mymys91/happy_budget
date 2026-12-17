@@ -25,8 +25,13 @@ src/
   app/                 Pages (each folder = one URL)
     (auth)/            Login, sign-up and their server actions
     auth/callback/     Landing page for the email confirmation link
-    dashboard/         Signed-in area: overview report, transactions, plan, categories
+    (legal)/           Privacy policy and terms pages (text lives in messages/*.json under "legal")
+    dashboard/         Signed-in area: overview report, transactions, plan, categories, savings, invest
                        (actions.ts holds every write; each page folder has its own client forms)
+    dashboard/settings/  Month start day, display name, password, CSV export (export/[dataset]), delete account
+    dashboard/help/    In-app "how to use" guide
+    error.tsx, not-found.tsx  Friendly error and 404 pages
+  lib/export/          CSV writer used by the export downloads
   lib/invest/          Investment logic: average-cost profit valued at prices the user types
   lib/savings/         Savings goal progress and monthly amount needed
   lib/budget/          Pure budget logic (months, VND parsing, plan-vs-real report) + data loading
@@ -43,4 +48,12 @@ src/
 - **Privacy lives in the database.** Every table has Row Level Security so a user can only read and write their own rows.
 - **No hard-coded text in pages.** All words come from `messages/*.json`, and keys are type-checked.
 - **One place for colors.** The theme is defined as CSS variables in `src/app/globals.css`.
+- **Multi-table writes are database functions (RPC).** `add_transaction`, `update_savings_entry`, `update_investment_trade`,
+  `delete_category` and `delete_my_account` run in one transaction, so a failure never leaves half-saved data.
+- **Money is whole VND** (`bigint`), never floats.
 - **Before committing:** `npm run check`.
+
+## Fixing problems
+
+- **A page shows "Something went wrong"**: the error is logged in Vercel → project → **Logs** with the same code shown on the page.
+- **A page errors right after a merge**: a new file in `supabase/migrations/` probably was not run yet. Run it in the Supabase SQL Editor.
