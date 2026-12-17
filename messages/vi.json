@@ -132,6 +132,27 @@
       "left": "Còn {amount}",
       "overBy": "Vượt {amount}",
       "noPlan": "Danh mục này chưa có kế hoạch"
+    },
+    "trend": {
+      "title": "Xu hướng chi tiêu",
+      "empty": "Chưa có khoản chi nào trong những tháng này.",
+      "rangeLabel": "Khoảng thời gian",
+      "months": "{count} tháng",
+      "categoryLabel": "Lọc theo danh mục",
+      "allCategories": "Tất cả",
+      "average": "Trung bình {amount}/tháng",
+      "up": "{month} tăng {percent}% so với tháng trước",
+      "down": "{month} giảm {percent}% so với tháng trước",
+      "same": "{month} bằng tháng trước",
+      "spent": "Đã chi {amount}",
+      "planned": "Kế hoạch {amount}",
+      "noPlan": "Chưa có kế hoạch",
+      "over": "Vượt {amount}",
+      "legendSpent": "Đã chi",
+      "legendPlan": "Kế hoạch",
+      "legendOver": "Vượt kế hoạch",
+      "showTable": "Xem dạng bảng",
+      "month": "Tháng"
     }
   },
   "transactions": {

@@ -17,6 +17,7 @@ import {
 } from "./month";
 import { incomeShare } from "./plan";
 import { buildMonthReport, categoryStatus } from "./report";
+import { buildSpendingTrend, niceMax, trendMonths } from "./trend";
 import type { Category } from "./types";
 
 describe("month helpers", () => {
@@ -199,5 +200,93 @@ describe("expense links", () => {
     expect(parseLink("invest:bond:X")).toBeNull();
     expect(parseLink("goal:")).toBeNull();
     expect(parseLink("hello")).toBeNull();
+  });
+});
+
+describe("spending trend", () => {
+  const cat = (id: string, kind: Category["kind"], deleted_from: string | null = null): Category => ({
+    id,
+    kind,
+    preset: null,
+    name: id,
+    icon: "circle",
+    color: "gray",
+    sort_order: 0,
+    archived: false,
+    deleted_from,
+  });
+  const categories = [cat("food", "expense"), cat("kids", "expense"), cat("old", "expense", "2026-11-01"), cat("salary", "income")];
+
+  it("lists the months ending with the picked one", () => {
+    expect(trendMonths("2027-02", 3)).toEqual(["2026-12", "2027-01", "2027-02"]);
+  });
+
+  it("sums expenses and plans per budget month, honoring the start day", () => {
+    const trend = buildSpendingTrend({
+      months: ["2026-10", "2026-11"],
+      startDay: 10,
+      categories,
+      plans: [
+        { category_id: "food", amount: 500, month: "2026-10-01" },
+        { category_id: "food", amount: 600, month: "2026-11-01" },
+      ],
+      transactions: [
+        { category_id: "food", amount: 100, occurred_on: "2026-10-10" },
+        { category_id: "food", amount: 50, occurred_on: "2026-11-09" }, // still October (starts on the 10th)
+        { category_id: "kids", amount: 300, occurred_on: "2026-11-15" },
+        { category_id: "salary", amount: 9999, occurred_on: "2026-11-15" }, // income never counts
+        { category_id: "food", amount: 70, occurred_on: "2026-09-30" }, // before the range
+      ],
+    });
+    expect(trend.points).toEqual([
+      { month: "2026-10", spent: 150, planned: 500 },
+      { month: "2026-11", spent: 300, planned: 600 },
+    ]);
+    expect(trend.average).toBe(225);
+    expect(trend.change).toBe(1);
+    expect(trend.categories.map((c) => c.id)).toEqual(["kids", "food"]);
+  });
+
+  it("drops a deleted category from the month it was deleted", () => {
+    const trend = buildSpendingTrend({
+      months: ["2026-10", "2026-11"],
+      startDay: 1,
+      categories,
+      plans: [],
+      transactions: [
+        { category_id: "old", amount: 100, occurred_on: "2026-10-05" },
+        { category_id: "old", amount: 100, occurred_on: "2026-11-05" },
+      ],
+    });
+    expect(trend.points.map((p) => p.spent)).toEqual([100, 0]);
+    expect(trend.change).toBe(-1);
+  });
+
+  it("can show one category only", () => {
+    const trend = buildSpendingTrend({
+      months: ["2026-11"],
+      startDay: 1,
+      categories,
+      plans: [
+        { category_id: "food", amount: 500, month: "2026-11-01" },
+        { category_id: "kids", amount: 200, month: "2026-11-01" },
+      ],
+      transactions: [
+        { category_id: "food", amount: 100, occurred_on: "2026-11-05" },
+        { category_id: "kids", amount: 300, occurred_on: "2026-11-05" },
+      ],
+      categoryId: "kids",
+    });
+    expect(trend.points).toEqual([{ month: "2026-11", spent: 300, planned: 200 }]);
+    expect(trend.change).toBeNull();
+    expect(trend.categories).toHaveLength(2);
+  });
+
+  it("rounds the chart top to a friendly number", () => {
+    expect(niceMax(0)).toBe(1);
+    expect(niceMax(3_200_000)).toBe(4_000_000);
+    expect(niceMax(10_150_000)).toBe(12_000_000);
+    expect(niceMax(17_000_000)).toBe(20_000_000);
+    expect(niceMax(5_000_000)).toBe(5_000_000);
   });
 });

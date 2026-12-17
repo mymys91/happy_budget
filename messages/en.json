@@ -132,6 +132,27 @@
       "left": "{amount} left",
       "overBy": "Over by {amount}",
       "noPlan": "No plan for this category"
+    },
+    "trend": {
+      "title": "Spending trend",
+      "empty": "No spending in these months yet.",
+      "rangeLabel": "Time range",
+      "months": "{count} months",
+      "categoryLabel": "Filter by category",
+      "allCategories": "All",
+      "average": "Average {amount} a month",
+      "up": "{month} is up {percent}% on the month before",
+      "down": "{month} is down {percent}% on the month before",
+      "same": "{month} is the same as the month before",
+      "spent": "Spent {amount}",
+      "planned": "Plan {amount}",
+      "noPlan": "No plan",
+      "over": "Over by {amount}",
+      "legendSpent": "Spent",
+      "legendPlan": "Plan",
+      "legendOver": "Over plan",
+      "showTable": "Show as table",
+      "month": "Month"
     }
   },
   "transactions": {

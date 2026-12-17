@@ -5,6 +5,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 import { monthStart, periodRange, type MonthKey } from "./month";
+import type { TrendPlan, TrendTransaction } from "./trend";
 import type { Category, MonthlyPlan, Transaction } from "./types";
 
 /*
@@ -55,6 +56,53 @@ export async function loadMonth(month: MonthKey, startDay: number) {
     loadTransactions(month, startDay),
   ]);
   return { categories, plans, transactions };
+}
+
+/** Supabase returns at most 1000 rows per request, so longer lists are read page by page. */
+const PAGE_SIZE = 1000;
+
+/**
+ * Plans and transactions for a run of budget months (oldest first), for the spending trend.
+ * Only the columns the chart needs are loaded.
+ */
+export async function loadTrendData(months: MonthKey[], startDay: number): Promise<{ plans: TrendPlan[]; transactions: TrendTransaction[] }> {
+  const supabase = await createClient();
+  const first = months[0];
+  const last = months[months.length - 1];
+  const { start } = periodRange(first, startDay);
+  const { end } = periodRange(last, startDay);
+
+  const plansQuery = supabase
+    .from("monthly_plans")
+    .select("category_id, amount, month")
+    .gte("month", monthStart(first))
+    .lte("month", monthStart(last));
+
+  const loadTransactionPage = (page: number) =>
+    supabase
+      .from("transactions")
+      .select("category_id, amount, occurred_on")
+      .gte("occurred_on", start)
+      .lt("occurred_on", end)
+      .order("id")
+      .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+
+  const [plans, transactions] = await Promise.all([
+    plansQuery.then(({ data, error }) => {
+      if (error) throw new Error(`[budget] loading trend plans failed: ${error.message}`);
+      return data;
+    }),
+    (async () => {
+      const rows: TrendTransaction[] = [];
+      for (let page = 0; ; page++) {
+        const { data, error } = await loadTransactionPage(page);
+        if (error) throw new Error(`[budget] loading trend transactions failed: ${error.message}`);
+        rows.push(...data);
+        if (data.length < PAGE_SIZE) return rows;
+      }
+    })(),
+  ]);
+  return { plans, transactions };
 }
 
 /** Day the user's budget month starts on (1 = calendar months). Cached for one request. */

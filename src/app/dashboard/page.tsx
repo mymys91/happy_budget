@@ -7,12 +7,14 @@ import { CategoryIcon } from "@/components/budget/category-badge";
 import { CategoryLabel } from "@/components/budget/category-label";
 import { MonthSwitcher } from "@/components/budget/month-switcher";
 import { ProgressBar } from "@/components/budget/progress-bar";
+import { SpendingTrendChart } from "@/components/budget/spending-trend-chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatVnd } from "@/lib/budget/money";
 import { resolveMonth } from "@/lib/budget/month";
-import { loadMonth, loadMonthStartDay } from "@/lib/budget/queries";
+import { loadMonth, loadMonthStartDay, loadTrendData } from "@/lib/budget/queries";
 import { buildMonthReport, type CategoryRow } from "@/lib/budget/report";
+import { buildSpendingTrend, resolveTrendRange, trendMonths } from "@/lib/budget/trend";
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "./page-header";
@@ -22,12 +24,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+type SearchParams = { month?: string; trend?: string; cat?: string };
+
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
   const startDay = await loadMonthStartDay();
-  const month = resolveMonth((await searchParams).month, startDay);
+  const month = resolveMonth(params.month, startDay);
+  const trendRange = resolveTrendRange(params.trend);
+  const months = trendMonths(month, trendRange);
   const t = await getTranslations("overview");
-  const { categories, plans, transactions } = await loadMonth(month, startDay);
+  const [{ categories, plans, transactions }, trendData] = await Promise.all([
+    loadMonth(month, startDay),
+    loadTrendData(months, startDay),
+  ]);
   const report = buildMonthReport(categories, plans, transactions);
+  const categoryId = categories.find((c) => c.id === params.cat)?.id ?? null;
+  const trend = buildSpendingTrend({ months, startDay, categories, ...trendData, categoryId });
   const query = `?month=${month}`;
 
   return (
@@ -56,6 +68,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <PlanVsRealCard rows={report.rows} planned={report.planned} spent={report.expense} query={query} />
         </>
       )}
+
+      <SpendingTrendChart trend={trend} month={month} range={trendRange} categoryId={categoryId} />
     </>
   );
 }
