@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { InstallAppCard } from "@/components/pwa/install-app-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { loadMonthStartDay } from "@/lib/budget/queries";
 
@@ -28,6 +29,7 @@ export default async function SettingsPage() {
           <MonthStartForm startDay={startDay} />
         </CardContent>
       </Card>
+      <InstallAppCard />
     </>
   );
 }

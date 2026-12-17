@@ -412,6 +412,22 @@
       "save": "Lưu",
       "saving": "Đang lưu...",
       "saved": "Đã lưu!"
+    },
+    "install": {
+      "title": "Cài app lên điện thoại",
+      "description": "Thêm HappyBudget vào màn hình chính để mở nhanh như một ứng dụng, toàn màn hình.",
+      "button": "Cài app",
+      "installed": "Bạn đang dùng HappyBudget dạng app rồi. 🎉",
+      "ios": {
+        "step1": "Mở trang này bằng Safari.",
+        "step2": "Bấm nút Chia sẻ (hình vuông có mũi tên lên).",
+        "step3": "Chọn \"Thêm vào MH chính\" rồi bấm \"Thêm\"."
+      },
+      "android": {
+        "step1": "Mở trang này bằng Chrome.",
+        "step2": "Bấm menu ⋮ ở góc trên bên phải.",
+        "step3": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"."
+      }
     }
   }
 }

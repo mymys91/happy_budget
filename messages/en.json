@@ -412,6 +412,22 @@
       "save": "Save",
       "saving": "Saving...",
       "saved": "Saved!"
+    },
+    "install": {
+      "title": "Install the app",
+      "description": "Add HappyBudget to your home screen so it opens quickly, full screen, like a regular app.",
+      "button": "Install app",
+      "installed": "You are already using HappyBudget as an app. 🎉",
+      "ios": {
+        "step1": "Open this page in Safari.",
+        "step2": "Tap the Share button (the square with an arrow pointing up).",
+        "step3": "Choose \"Add to Home Screen\", then tap \"Add\"."
+      },
+      "android": {
+        "step1": "Open this page in Chrome.",
+        "step2": "Tap the ⋮ menu in the top right corner.",
+        "step3": "Choose \"Install app\" or \"Add to Home screen\"."
+      }
     }
   }
 }
