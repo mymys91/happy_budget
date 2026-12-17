@@ -27,7 +27,7 @@ src/
     auth/callback/     Landing page for the email confirmation link
     dashboard/         Signed-in area: overview report, transactions, plan, categories
                        (actions.ts holds every write; each page folder has its own client forms)
-  lib/invest/          Investment logic: average-cost profit, price page parsers (tested with saved pages)
+  lib/invest/          Investment logic: average-cost profit valued at prices the user types
   lib/savings/         Savings goal progress and monthly amount needed
   lib/budget/          Pure budget logic (months, VND parsing, plan-vs-real report) + data loading
   components/budget/   Shared budget UI (category icon, money input, month switcher, nav)
@@ -35,8 +35,7 @@ src/
   i18n/                Language settings (language is stored in a cookie, not the URL)
   lib/supabase/        Supabase clients for browser, server and middleware
   middleware.ts        Refreshes the login session and protects private pages
-scripts/fetch-prices.ts  Reads Phú Quý / Ancarat silver prices and saves them (run by GitHub Actions)
-.github/workflows/     CI, daily Supabase keep-alive, twice-daily price fetch
+.github/workflows/     CI, daily Supabase keep-alive
 ```
 
 ## Rules the code follows
