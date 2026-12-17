@@ -1,21 +1,21 @@
 /**
- * Companies whose silver prices we read automatically.
+ * Silver companies offered in the trade form.
  * `company` values in investment_trades use these keys; any other value is a company name the user typed.
  */
-export const PRICE_SOURCES = {
-  phuquy: { label: "Phú Quý", website: "https://giabac.phuquygroup.vn/" },
-  ancarat: { label: "Ancarat", website: "https://ancarat.com/gia-vang" },
+export const SILVER_COMPANIES = {
+  phuquy: { label: "Phú Quý" },
+  ancarat: { label: "Ancarat" },
 } as const;
 
-export type PriceSource = keyof typeof PRICE_SOURCES;
+export type SilverCompany = keyof typeof SILVER_COMPANIES;
 
-export function isPriceSource(value: string): value is PriceSource {
-  return value in PRICE_SOURCES;
+export function isSilverCompany(value: string): value is SilverCompany {
+  return value in SILVER_COMPANIES;
 }
 
 /** Display name for a company key or a typed name. */
 export function companyLabel(company: string): string {
-  return isPriceSource(company) ? PRICE_SOURCES[company].label : company;
+  return isSilverCompany(company) ? SILVER_COMPANIES[company].label : company;
 }
 
 /** 1 lượng = 37.5 g, so 1 kg = 26.666… lượng. */

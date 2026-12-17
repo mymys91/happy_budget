@@ -21,16 +21,6 @@ export type Trade = {
   transaction_id?: string | null;
 };
 
-/** A row of latest_market_prices (fetched automatically). Prices are VND per lượng. */
-export type MarketPrice = {
-  source: string;
-  asset: "silver" | "gold";
-  product: string;
-  buy_price: number;
-  sell_price: number | null;
-  fetched_at: string;
-};
-
 /** A row of holding_prices: a price the user typed, VND per base unit. */
 export type HoldingPrice = {
   asset: Asset;

@@ -31,17 +31,10 @@ Everything here uses free plans. You need three free accounts: GitHub (you have 
 > It then runs every day by itself. GitHub turns off scheduled actions in a repo with no new commits
 > for 60 days and sends you an email; click **Enable workflow** in the Actions tab if that happens.
 
-### Silver prices (Investments page)
+### Prices on the Investments page
 
-The **Fetch silver prices** GitHub Action reads Phú Quý and Ancarat prices at 09:05 and 15:05 (Vietnam time)
-and saves them in Supabase. It needs one more repository secret, next to `SUPABASE_URL`:
-
-- `SUPABASE_SERVICE_ROLE_KEY`: Supabase → **Project Settings → API Keys** → the **service_role** key
-  (newer dashboards call it **secret** key, starting with `sb_secret_`).
-  This key can write to the database, so keep it **only** in GitHub secrets. Never add it to Vercel or share it.
-
-Test it from the **Actions** tab → **Fetch silver prices** → **Run workflow**. The log shows the prices it read.
-If a company changes its website, the run fails with a message saying what was not found, and GitHub emails you.
+Prices are not fetched automatically. On each holding, tap **Update price** and type today's price
+(for silver, the company's buy-back price per lượng). No extra secret is needed.
 
 ## 2. Put the app online (Vercel)
 

@@ -285,23 +285,14 @@
       "realized": "Earned from sells",
       "bought": "Total bought",
       "sold": "Total sold",
-      "buyBack": "Buy-back price /{unit}",
       "noPrice": "No price",
       "oversold": "You sold more than you held at some point. Please check your entries.",
       "price": "Today's price /{unit}",
       "priceUpdated": "You updated it {date}",
-      "autoPrice": "Automatic price {date}",
       "updatePrice": "Update price",
       "priceLabel": "Today's price for 1 {unit}",
       "savePrice": "Save price",
       "cancel": "Cancel"
-    },
-    "prices": {
-      "title": "Today's silver prices",
-      "subtitle": "Per lượng, updated twice a day.",
-      "buy": "Buy-back",
-      "sell": "Sell",
-      "none": "No price yet. It appears after the next update."
     },
     "history": {
       "title": "All buys and sells",
@@ -458,12 +449,6 @@
           ]
         },
         {
-          "title": "Silver and gold prices",
-          "body": [
-            "Silver prices are read automatically twice a day from the public websites of Phú Quý and Ancarat. This sends none of your information anywhere."
-          ]
-        },
-        {
           "title": "Your rights",
           "body": [
             "In Settings you can change your name and password, download all your data as CSV, and permanently delete your account. Deleting removes all your data immediately and cannot be undone."
@@ -566,7 +551,7 @@
         "title": "Track investments",
         "body": [
           "Record each buy and sell of silver, gold, crypto, stocks or fund certificates.",
-          "Phú Quý and Ancarat silver prices update twice a day. For the rest, use \"Update price\" to see your profit."
+          "Use \"Update price\" when the price changes to see your profit on each holding."
         ]
       },
       "settings": {

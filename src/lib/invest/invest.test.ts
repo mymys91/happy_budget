@@ -1,50 +1,7 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { buildPortfolio, profitRatio } from "./portfolio";
-import { assertPlausibleSilverPrice, parseAncarat, parsePhuQuy, parseVndNumber } from "./price-parsers";
-import type { HoldingPrice, MarketPrice, Trade } from "./types";
-
-const fixture = (name: string) => readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), "utf8");
-
-describe("price parsers", () => {
-  it("reads numbers with commas, dots or dashes", () => {
-    expect(parseVndNumber(" 1,554,000 ")).toBe(1554000);
-    expect(parseVndNumber("1.554.000")).toBe(1554000);
-    expect(parseVndNumber(" _ ")).toBeNull();
-  });
-
-  it("reads Phú Quý's 1-lượng silver row", () => {
-    expect(parsePhuQuy(fixture("phuquy.html"))).toEqual({
-      product: "BẠC MIẾNG PHÚ QUÝ 999 1 LƯỢNG",
-      buyPrice: 1554000,
-      sellPrice: 1602000,
-    });
-  });
-
-  it("explains when Phú Quý's page changed", () => {
-    expect(() => parsePhuQuy("<table></table>")).toThrow(/not found/);
-  });
-
-  it("reads Ancarat's A4 product (sell is column 1, buy is column 2)", () => {
-    expect(parseAncarat(JSON.parse(fixture("ancarat.json")))).toEqual({
-      product: "Ngân Long Quảng Tiến 999 - 1 lượng",
-      buyPrice: 1536000,
-      sellPrice: 1589000,
-    });
-  });
-
-  it("explains when Ancarat's data changed", () => {
-    expect(() => parseAncarat({})).toThrow(/array/);
-    expect(() => parseAncarat([["x", "1", "1", "ZZ"]])).toThrow(/A4/);
-  });
-
-  it("rejects implausible prices such as a per-kg price", () => {
-    expect(() => assertPlausibleSilverPrice({ product: "x", buyPrice: 41_439_896, sellPrice: null }, "test")).toThrow(/looks wrong/);
-    expect(() => assertPlausibleSilverPrice({ product: "x", buyPrice: 1_600_000, sellPrice: 1_500_000 }, "test")).toThrow(/below/);
-    expect(() => assertPlausibleSilverPrice({ product: "x", buyPrice: 1_554_000, sellPrice: 1_602_000 }, "test")).not.toThrow();
-  });
-});
+import type { HoldingPrice, Trade } from "./types";
 
 let seq = 0;
 function trade(company: string, side: Trade["side"], quantity: number, unitPrice: number, occurred_on: string, asset: Trade["asset"] = "silver"): Trade {
@@ -52,9 +9,9 @@ function trade(company: string, side: Trade["side"], quantity: number, unitPrice
   return { id: String(seq), asset, company, side, quantity, amount: Math.round(quantity * unitPrice), occurred_on, note: null, created_at: `2026-01-01T00:00:${String(seq).padStart(2, "0")}Z` };
 }
 
-const prices: MarketPrice[] = [
-  { source: "phuquy", asset: "silver", product: "x", buy_price: 1_600_000, sell_price: 1_650_000, fetched_at: "2026-12-12T01:00:00Z" },
-  { source: "ancarat", asset: "silver", product: "y", buy_price: 1_500_000, sell_price: 1_560_000, fetched_at: "2026-12-12T01:00:00Z" },
+const prices: HoldingPrice[] = [
+  { asset: "silver", company: "phuquy", price: 1_600_000, updated_at: "2026-12-12T01:00:00Z" },
+  { asset: "silver", company: "ancarat", price: 1_500_000, updated_at: "2026-12-12T01:00:00Z" },
 ];
 
 describe("buildPortfolio", () => {
@@ -78,7 +35,7 @@ describe("buildPortfolio", () => {
     expect(pq.totalSold).toBe(1_700_000);
   });
 
-  it("values holdings at the company's buy-back price", () => {
+  it("values holdings at the price the user typed", () => {
     expect(by("phuquy").marketValue).toBe(4_800_000);
     expect(by("phuquy").unrealizedProfit).toBe(300_000);
     expect(by("ancarat").unrealizedProfit).toBe(-75_000);
@@ -121,8 +78,7 @@ describe("buildPortfolio", () => {
   it("groups assets and uses prices the user typed", () => {
     const typed: HoldingPrice[] = [
       { asset: "crypto", company: "BTC", price: 2_500_000_000, updated_at: "2026-12-12T00:00:00Z" },
-      // A typed price never overrides an automatic one.
-      { asset: "silver", company: "phuquy", price: 1, updated_at: "2026-12-12T00:00:00Z" },
+      { asset: "silver", company: "phuquy", price: 1_600_000, updated_at: "2026-12-12T00:00:00Z" },
     ];
     const p = buildPortfolio(
       [
@@ -130,7 +86,6 @@ describe("buildPortfolio", () => {
         trade("FPT", "buy", 100, 120_000, "2026-03-02", "stock"),
         trade("phuquy", "buy", 1, 1_500_000, "2026-03-03"),
       ],
-      prices,
       typed,
     );
     expect(p.groups.map((g) => g.asset)).toEqual(["silver", "crypto", "stock"]);
@@ -138,8 +93,7 @@ describe("buildPortfolio", () => {
     expect(btc.quantity).toBe(0.00123456);
     expect(btc.costBasis).toBe(2_469_120);
     expect(btc.marketValue).toBe(3_086_400);
-    expect(btc.priceKind).toBe("manual");
-    expect(p.groups[0].holdings[0]).toMatchObject({ marketPrice: 1_600_000, priceKind: "auto" });
+    expect(p.groups[0].holdings[0]).toMatchObject({ marketPrice: 1_600_000, marketValue: 1_600_000 });
     expect(p.groups[2].holdings[0].marketValue).toBeNull();
     expect(p.totals.costBasis).toBe(2_469_120 + 12_000_000 + 1_500_000);
     expect(p.totals.unpricedCost).toBe(12_000_000);

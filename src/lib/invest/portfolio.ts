@@ -1,21 +1,16 @@
 import { ASSETS, type Asset } from "./assets";
-import { isPriceSource } from "./sources";
-import type { HoldingPrice, MarketPrice, Trade } from "./types";
+import type { HoldingPrice, Trade } from "./types";
 
 /*
  * Profit is worked out per holding (asset + company/ticker) with the average-cost method:
  *   - a buy adds its quantity and cost to the holding;
  *   - a sell removes quantity at the current average cost, and the difference between
  *     the sell price and that average cost is realized profit.
- * What is still held is valued at today's price:
- *   - silver from Phú Quý / Ancarat: the company's buy-back price (giá mua vào), fetched twice a day;
- *   - everything else: the price the user typed with "Update price".
+ * What is still held is valued at the price the user typed with "Update price".
  *
  * Quantities are counted in 1e-8 units (integers) so 0.1 + 0.2 never becomes 0.30000000000000004,
  * and crypto keeps its 8 decimals.
  */
-
-export type PriceKind = "auto" | "manual";
 
 export type Holding = {
   asset: Asset;
@@ -35,7 +30,6 @@ export type Holding = {
   /** Today's price per base unit, or null when there is none. */
   marketPrice: number | null;
   marketPriceAt: string | null;
-  priceKind: PriceKind | null;
   /** quantity × marketPrice, or null without a price. */
   marketValue: number | null;
   /** marketValue − costBasis, or null without a price. */
@@ -72,16 +66,13 @@ export type Portfolio = {
 const SCALE = 1e8;
 const toUnits = (quantity: number) => Math.round(quantity * SCALE);
 
-type Price = { price: number; at: string; kind: PriceKind };
+type Price = { price: number; at: string };
 
-function priceLookup(market: MarketPrice[], manual: HoldingPrice[]) {
-  const auto = new Map(market.map((p) => [`${p.asset}|${p.source}`, p]));
-  const typed = new Map(manual.map((p) => [`${p.asset}|${p.company}`, p]));
+function priceLookup(typed: HoldingPrice[]) {
+  const byHolding = new Map(typed.map((p) => [`${p.asset}|${p.company}`, p]));
   return (asset: Asset, company: string): Price | null => {
-    const fetched = asset === "silver" && isPriceSource(company) ? auto.get(`${asset}|${company}`) : undefined;
-    if (fetched) return { price: fetched.buy_price, at: fetched.fetched_at, kind: "auto" };
-    const own = typed.get(`${asset}|${company}`);
-    return own ? { price: own.price, at: own.updated_at, kind: "manual" } : null;
+    const own = byHolding.get(`${asset}|${company}`);
+    return own ? { price: own.price, at: own.updated_at } : null;
   };
 }
 
@@ -130,7 +121,6 @@ function buildHolding(asset: Asset, company: string, trades: Trade[], price: Pri
     realizedProfit: Math.round(realized),
     marketPrice: price?.price ?? null,
     marketPriceAt: price?.at ?? null,
-    priceKind: price?.kind ?? null,
     marketValue: marketValue === null ? null : Math.round(marketValue),
     unrealizedProfit: marketValue === null ? null : Math.round(marketValue - cost),
     oversold,
@@ -153,8 +143,8 @@ export function sumHoldings(holdings: Holding[]): Totals {
   );
 }
 
-export function buildPortfolio(trades: Trade[], marketPrices: MarketPrice[], holdingPrices: HoldingPrice[] = []): Portfolio {
-  const priceFor = priceLookup(marketPrices, holdingPrices);
+export function buildPortfolio(trades: Trade[], holdingPrices: HoldingPrice[] = []): Portfolio {
+  const priceFor = priceLookup(holdingPrices);
 
   const tradesByHolding = new Map<string, Trade[]>();
   for (const trade of [...trades].sort(byTime)) {

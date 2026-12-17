@@ -285,23 +285,14 @@
       "realized": "Lãi đã chốt khi bán",
       "bought": "Tổng đã mua",
       "sold": "Tổng đã bán",
-      "buyBack": "Giá mua vào /{unit}",
       "noPrice": "Chưa có giá",
       "oversold": "Có lúc bạn bán nhiều hơn số đang giữ. Hãy kiểm tra lại các lần ghi.",
       "price": "Giá hôm nay /{unit}",
       "priceUpdated": "Bạn cập nhật {date}",
-      "autoPrice": "Giá tự động {date}",
       "updatePrice": "Cập nhật giá",
       "priceLabel": "Giá hôm nay cho 1 {unit}",
       "savePrice": "Lưu giá",
       "cancel": "Hủy"
-    },
-    "prices": {
-      "title": "Giá bạc hôm nay",
-      "subtitle": "Tính theo lượng, cập nhật 2 lần mỗi ngày.",
-      "buy": "Mua vào",
-      "sell": "Bán ra",
-      "none": "Chưa có giá. Giá sẽ hiện sau lần cập nhật tới."
     },
     "history": {
       "title": "Tất cả lần mua bán",
@@ -458,12 +449,6 @@
           ]
         },
         {
-          "title": "Giá bạc và vàng",
-          "body": [
-            "Giá bạc được đọc tự động 2 lần mỗi ngày từ trang công khai của Phú Quý và Ancarat. Việc này không gửi bất kỳ thông tin nào của bạn đi đâu."
-          ]
-        },
-        {
           "title": "Quyền của bạn",
           "body": [
             "Trong Cài đặt, bạn có thể sửa tên, đổi mật khẩu, tải toàn bộ dữ liệu về dạng CSV, và xóa vĩnh viễn tài khoản. Khi xóa, mọi dữ liệu của bạn bị xóa ngay và không thể khôi phục."
@@ -566,7 +551,7 @@
         "title": "Theo dõi đầu tư",
         "body": [
           "Ghi từng lần mua, bán bạc, vàng, crypto, cổ phiếu, chứng chỉ quỹ.",
-          "Giá bạc Phú Quý, Ancarat tự cập nhật 2 lần mỗi ngày. Các khoản khác bấm \"Cập nhật giá\" để thấy lãi lỗ."
+          "Bấm \"Cập nhật giá\" khi giá thay đổi để thấy lãi lỗ của từng khoản."
         ]
       },
       "settings": {
