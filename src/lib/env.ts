@@ -19,3 +19,8 @@ export function getSupabaseEnv() {
 export function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
+
+/** Optional address shown on the privacy and terms pages. Leave unset to hide it. */
+export function getContactEmail(): string | null {
+  return process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null;
+}

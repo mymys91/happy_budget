@@ -52,6 +52,22 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <Button type="submit" size="lg" disabled={isPending} className="mt-2">
               {isPending ? t("pending") : t(`${mode}.submit`)}
             </Button>
+            {mode === "signup" && (
+              <p className="text-center text-xs text-muted-foreground">
+                {t.rich("signup.agree", {
+                  terms: (chunks) => (
+                    <Link href="/terms" className="font-semibold text-primary hover:underline">
+                      {chunks}
+                    </Link>
+                  ),
+                  privacy: (chunks) => (
+                    <Link href="/privacy" className="font-semibold text-primary hover:underline">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              </p>
+            )}
           </form>
         )}
       </CardContent>

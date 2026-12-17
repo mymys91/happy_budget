@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PwaSetup } from "@/components/pwa/pwa-setup";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -20,9 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: "HappyBudget", template: "%s · HappyBudget" },
     description: t("description"),
     applicationName: "HappyBudget",
-    // iPhone/iPad: open full screen (no Safari bars) after "Add to Home Screen".
-    appleWebApp: { capable: true, title: "HappyBudget", statusBarStyle: "default" },
-    formatDetection: { telephone: false },
   };
 }
 
@@ -42,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PwaSetup />
           <SiteHeader />
           <main className="flex flex-1 flex-col">{children}</main>
+          <SiteFooter />
         </NextIntlClientProvider>
       </body>
     </html>
