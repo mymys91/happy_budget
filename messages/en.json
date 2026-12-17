@@ -283,23 +283,14 @@
       "realized": "Earned from sells",
       "bought": "Total bought",
       "sold": "Total sold",
-      "buyBack": "Buy-back price /{unit}",
       "noPrice": "No price",
       "oversold": "You sold more than you held at some point. Please check your entries.",
       "price": "Today's price /{unit}",
       "priceUpdated": "You updated it {date}",
-      "autoPrice": "Automatic price {date}",
       "updatePrice": "Update price",
       "priceLabel": "Today's price for 1 {unit}",
       "savePrice": "Save price",
       "cancel": "Cancel"
-    },
-    "prices": {
-      "title": "Today's silver prices",
-      "subtitle": "Per lượng, updated twice a day.",
-      "buy": "Buy-back",
-      "sell": "Sell",
-      "none": "No price yet. It appears after the next update."
     },
     "history": {
       "title": "All buys and sells",

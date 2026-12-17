@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-helpers";
 import { formatVnd, parseVndInput } from "@/lib/budget/money";
 import { ASSET_CONFIG, ASSETS, type Asset, type QuantityUnit } from "@/lib/invest/assets";
-import { PRICE_SOURCES } from "@/lib/invest/sources";
+import { SILVER_COMPANIES } from "@/lib/invest/sources";
 import { parseQuantityInput } from "@/lib/invest/units";
 import { cn } from "@/lib/utils";
 
@@ -23,11 +23,11 @@ const selectClass =
 /** Holdings the user already has, per asset, so repeat buys are one tap. */
 export type KnownNames = Partial<Record<Asset, string[]>>;
 
-/** Silver can pick the companies we fetch prices for; other assets start from what the user has. */
+/** Silver offers the common companies; every asset also lists names the user already used. */
 function nameOptions(asset: Asset, known: KnownNames): { value: string; label: string }[] {
-  const fetched = asset === "silver" ? Object.entries(PRICE_SOURCES).map(([key, s]) => ({ value: key, label: s.label })) : [];
-  const own = (known[asset] ?? []).filter((n) => !(n in PRICE_SOURCES)).map((n) => ({ value: n, label: n }));
-  return [...fetched, ...own];
+  const common = asset === "silver" ? Object.entries(SILVER_COMPANIES).map(([key, s]) => ({ value: key, label: s.label })) : [];
+  const own = (known[asset] ?? []).filter((n) => !(n in SILVER_COMPANIES)).map((n) => ({ value: n, label: n }));
+  return [...common, ...own];
 }
 
 export function TradeForm({ today, known }: { today: string; known: KnownNames }) {

@@ -283,23 +283,14 @@
       "realized": "Lãi đã chốt khi bán",
       "bought": "Tổng đã mua",
       "sold": "Tổng đã bán",
-      "buyBack": "Giá mua vào /{unit}",
       "noPrice": "Chưa có giá",
       "oversold": "Có lúc bạn bán nhiều hơn số đang giữ. Hãy kiểm tra lại các lần ghi.",
       "price": "Giá hôm nay /{unit}",
       "priceUpdated": "Bạn cập nhật {date}",
-      "autoPrice": "Giá tự động {date}",
       "updatePrice": "Cập nhật giá",
       "priceLabel": "Giá hôm nay cho 1 {unit}",
       "savePrice": "Lưu giá",
       "cancel": "Hủy"
-    },
-    "prices": {
-      "title": "Giá bạc hôm nay",
-      "subtitle": "Tính theo lượng, cập nhật 2 lần mỗi ngày.",
-      "buy": "Mua vào",
-      "sell": "Bán ra",
-      "none": "Chưa có giá. Giá sẽ hiện sau lần cập nhật tới."
     },
     "history": {
       "title": "Tất cả lần mua bán",

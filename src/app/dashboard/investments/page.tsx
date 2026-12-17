@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { AlertTriangle, ExternalLink } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatVnd } from "@/lib/budget/money";
 import { todayIso } from "@/lib/budget/month";
 import { ASSET_CONFIG, type Asset } from "@/lib/invest/assets";
 import { buildPortfolio, profitRatio, type AssetGroup, type Holding, type Totals } from "@/lib/invest/portfolio";
-import { loadHoldingPrices, loadLatestPrices, loadTrades } from "@/lib/invest/queries";
-import { companyLabel, PRICE_SOURCES } from "@/lib/invest/sources";
-import type { MarketPrice, Trade } from "@/lib/invest/types";
+import { loadHoldingPrices, loadTrades } from "@/lib/invest/queries";
+import { companyLabel } from "@/lib/invest/sources";
+import type { Trade } from "@/lib/invest/types";
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "../page-header";
@@ -24,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function InvestmentsPage() {
   const t = await getTranslations("investments");
-  const [trades, prices, holdingPrices] = await Promise.all([loadTrades(), loadLatestPrices(), loadHoldingPrices()]);
-  const portfolio = buildPortfolio(trades, prices, holdingPrices);
+  const [trades, holdingPrices] = await Promise.all([loadTrades(), loadHoldingPrices()]);
+  const portfolio = buildPortfolio(trades, holdingPrices);
   const known: KnownNames = {};
   for (const tr of trades) known[tr.asset] = [...new Set([...(known[tr.asset] ?? []), tr.company])];
 
@@ -61,7 +61,6 @@ export default async function InvestmentsPage() {
               <TradeForm today={todayIso()} known={known} />
             </CardContent>
           </Card>
-          <PricesCard prices={prices} />
         </div>
       </div>
     </>
@@ -175,15 +174,9 @@ async function HoldingCard({ holding: h }: { holding: Holding }) {
         <Row label={t("realized")} value={<Profit amount={h.realizedProfit} />} />
         <Row label={t("bought")} value={formatVnd(h.totalBought)} muted />
         {h.totalSold > 0 && <Row label={t("sold")} value={formatVnd(h.totalSold)} muted />}
-        {h.marketPrice !== null && (
-          <Row label={h.priceKind === "auto" ? t("buyBack", { unit }) : t("price", { unit })} value={formatVnd(h.marketPrice)} muted />
-        )}
-        {priceDate && (
-          <p className="text-right text-xs text-muted-foreground">
-            {h.priceKind === "auto" ? t("autoPrice", { date: priceDate }) : t("priceUpdated", { date: priceDate })}
-          </p>
-        )}
-        {h.priceKind !== "auto" && h.quantity > 0 && <PriceForm asset={h.asset} company={h.company} unit={unit} current={h.marketPrice} />}
+        {h.marketPrice !== null && <Row label={t("price", { unit })} value={formatVnd(h.marketPrice)} muted />}
+        {priceDate && <p className="text-right text-xs text-muted-foreground">{t("priceUpdated", { date: priceDate })}</p>}
+        {h.quantity > 0 && <PriceForm asset={h.asset} company={h.company} unit={unit} current={h.marketPrice} />}
         {h.oversold && (
           <p className="mt-1 flex items-start gap-2 rounded-2xl bg-accent p-2 text-xs text-accent-foreground">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -201,56 +194,6 @@ function Row({ label, value, muted }: { label: string; value: React.ReactNode; m
       <span className={muted ? "" : "text-muted-foreground"}>{label}</span>
       <span className="text-right font-semibold tabular-nums">{value}</span>
     </div>
-  );
-}
-
-async function PricesCard({ prices }: { prices: MarketPrice[] }) {
-  const t = await getTranslations("investments.prices");
-  const format = await getFormatter();
-  const bySource = new Map(prices.filter((p) => p.asset === "silver").map((p) => [p.source, p]));
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-        <CardDescription>{t("subtitle")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ul className="flex flex-col divide-y divide-border text-sm">
-          {Object.entries(PRICE_SOURCES).map(([key, source]) => {
-            const price = bySource.get(key);
-            return (
-              <li key={key} className="flex flex-col gap-1 py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <a href={source.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold hover:text-primary">
-                    {source.label} <ExternalLink className="size-3" />
-                  </a>
-                  {price && (
-                    <span className="text-xs text-muted-foreground">
-                      {format.dateTime(new Date(price.fetched_at), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
-                    </span>
-                  )}
-                </div>
-                {price ? (
-                  <div className="flex justify-between gap-2 tabular-nums">
-                    <span>
-                      {t("buy")} <b>{formatVnd(price.buy_price)}</b>
-                    </span>
-                    {price.sell_price && (
-                      <span className="text-muted-foreground">
-                        {t("sell")} {formatVnd(price.sell_price)}
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground">{t("none")}</p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </CardContent>
-    </Card>
   );
 }
 

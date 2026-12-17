@@ -13,7 +13,7 @@ import type { Asset } from "@/lib/invest/assets";
 
 import { setHoldingPrice } from "./actions";
 
-/** "Update price" for holdings without an automatic price. The price is per base unit. */
+/** "Update price" for a holding. The price is per base unit. */
 export function PriceForm({ asset, company, unit, current }: { asset: Asset; company: string; unit: string; current: number | null }) {
   const t = useTranslations("investments.holding");
   const [open, setOpen] = useState(false);
