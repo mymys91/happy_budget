@@ -91,7 +91,7 @@ async function readPdf(file: File, password?: string): Promise<ReadResult> {
     }
     rows.push(...piecesToRows(pieces));
   }
-  await pdf.destroy();
+  await pdf.loadingTask.destroy();
   return { ok: true, tables: [rows], plainNumbers: false };
 }
 
