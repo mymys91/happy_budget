@@ -29,10 +29,11 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Do not put code between createServerClient and getUser: it can log users out at random.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Do not put code between createServerClient and getClaims: it can log users out at random.
+  // getClaims refreshes an expired session and checks the token's signature locally,
+  // so most requests skip the round trip to the Supabase Auth server that getUser makes.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
 
   const path = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix));

@@ -7,6 +7,8 @@ Everything here uses free plans. You need three free accounts: GitHub (you have 
 1. Go to <https://supabase.com>, sign in with GitHub, and click **New project**.
    - Name: `happy-budget`
    - Region: **Southeast Asia (Singapore)**, the closest to Vietnam.
+     Keep it there: [`vercel.json`](../vercel.json) runs the app's server in Singapore (`sin1`) too, so every database call stays short.
+     If you ever pick another region, change `regions` in `vercel.json` to the Vercel region next to it.
    - Choose a strong database password and keep it somewhere safe.
 2. When the project is ready, open **SQL Editor → New query**, paste the whole content of
    [`supabase/migrations/20261124000000_profiles.sql`](../supabase/migrations/20261124000000_profiles.sql) and click **Run**.
