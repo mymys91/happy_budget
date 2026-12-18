@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowDownCircle, ArrowUpCircle, PartyPopper, Plus, Scale, Sparkles } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, CalendarClock, PartyPopper, Plus, Scale, Sparkles } from "lucide-react";
 
 import { CategoryIcon } from "@/components/budget/category-badge";
 import { CategoryLabel } from "@/components/budget/category-label";
@@ -10,11 +10,15 @@ import { ProgressBar } from "@/components/budget/progress-bar";
 import { SpendingTrendChart } from "@/components/budget/spending-trend-chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { categoryColor } from "@/lib/budget/categories";
 import { formatVnd } from "@/lib/budget/money";
-import { resolveMonth } from "@/lib/budget/month";
+import { resolveMonth, todayIso } from "@/lib/budget/month";
 import { loadMonth, loadMonthStartDay, loadTrendData } from "@/lib/budget/queries";
 import { buildMonthReport, type CategoryRow } from "@/lib/budget/report";
 import { buildSpendingTrend, resolveTrendRange, trendMonths } from "@/lib/budget/trend";
+import { reminderIcon } from "@/lib/reminders/icons";
+import { loadDueSoon } from "@/lib/reminders/queries";
+import { addDays, dueStatus, type Reminder } from "@/lib/reminders/schedule";
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "./page-header";
@@ -33,9 +37,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const trendRange = resolveTrendRange(params.trend);
   const months = trendMonths(month, trendRange);
   const t = await getTranslations("overview");
-  const [{ categories, plans, transactions }, trendData] = await Promise.all([
+  const today = todayIso();
+  const [{ categories, plans, transactions }, trendData, dueSoon] = await Promise.all([
     loadMonth(month, startDay),
     loadTrendData(months, startDay),
+    loadDueSoon(addDays(today, 7)),
   ]);
   const report = buildMonthReport(categories, plans, transactions);
   const categoryId = categories.find((c) => c.id === params.cat)?.id ?? null;
@@ -59,6 +65,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           className="col-span-2 md:col-span-1"
         />
       </div>
+
+      {dueSoon.length > 0 && <DueSoonCard reminders={dueSoon} today={today} />}
 
       {transactions.length === 0 && plans.length === 0 ? (
         <EmptyState query={query} />
@@ -99,6 +107,43 @@ function StatCard({
           <p className="text-base font-bold break-words tabular-nums sm:text-lg">{formatVnd(value)}</p>
         </div>
       </div>
+    </Card>
+  );
+}
+
+/** Recurring expenses due in the next 7 days or overdue, with a link to the calendar. */
+async function DueSoonCard({ reminders, today }: { reminders: Reminder[]; today: string }) {
+  const t = await getTranslations("reminders");
+  return (
+    <Card>
+      <CardHeader className="flex-row items-start justify-between gap-4">
+        <CardTitle className="flex items-center gap-2">
+          <CalendarClock className="size-5 text-primary" />
+          {t("dueSoonTitle")}
+        </CardTitle>
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/dashboard/reminders">{t("openCalendar")}</Link>
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <ul className="flex flex-col gap-2">
+          {reminders.map((r) => {
+            const Icon = reminderIcon(r.icon);
+            const { days, status } = dueStatus(r, today);
+            return (
+              <li key={r.id} className="flex items-center gap-3 text-sm">
+                <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl", categoryColor(r.color))}>
+                  <Icon className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
+                <span className={cn("shrink-0 text-xs font-semibold", status === "overdue" ? "text-destructive" : "text-muted-foreground")}>
+                  {t(`status.${status}`, { days: Math.abs(days) })}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </CardContent>
     </Card>
   );
 }
