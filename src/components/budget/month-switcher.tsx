@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { MonthArrow } from "@/components/budget/month-arrow";
 import { currentMonthKey, periodLastDay, periodRange, shiftMonth, type MonthKey } from "@/lib/budget/month";
 
 /**
@@ -19,11 +18,7 @@ export async function MonthSwitcher({ month, startDay, basePath }: { month: Mont
 
   return (
     <div className="flex items-center gap-2">
-      <Button asChild variant="outline" size="icon" aria-label={t("previous")}>
-        <Link href={`${basePath}?month=${shiftMonth(month, -1)}`}>
-          <ChevronLeft />
-        </Link>
-      </Button>
+      <MonthArrow href={`${basePath}?month=${shiftMonth(month, -1)}`} label={t("previous")} direction="previous" />
       <div className="min-w-36 text-center">
         <p className="font-bold capitalize">{label}</p>
         {dates && <p className="text-xs text-muted-foreground tabular-nums">{dates}</p>}
@@ -33,11 +28,7 @@ export async function MonthSwitcher({ month, startDay, basePath }: { month: Mont
           </Link>
         )}
       </div>
-      <Button asChild variant="outline" size="icon" aria-label={t("next")}>
-        <Link href={`${basePath}?month=${shiftMonth(month, 1)}`}>
-          <ChevronRight />
-        </Link>
-      </Button>
+      <MonthArrow href={`${basePath}?month=${shiftMonth(month, 1)}`} label={t("next")} direction="next" />
     </div>
   );
 }

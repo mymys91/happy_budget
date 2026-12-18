@@ -6,10 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // The middleware already redirects signed-out visitors; this is a second safety net.
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/login");
 
   return (
     <>
