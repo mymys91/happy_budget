@@ -4,9 +4,9 @@
  * Every file type (PDF, Excel, CSV) is first read into rows of text cells (see ./read-file.ts),
  * so this file only deals with `string[][]` and has no browser or library code: easy to test.
  *
- * Bank formats differ, so we look for a header row ("Ngày giao dịch", "Số tiền", "Ghi nợ"...)
- * and read the columns it names. Without a header we guess per row: first date, last amount,
- * longest text. Either way the person checks every row in a preview before anything is saved.
+ * Bank formats differ. In spreadsheets we look for a header row ("Ngày giao dịch", "Số tiền", "Ghi nợ"...)
+ * and read the columns it names. In PDFs, or without a header, we read each row as: first date,
+ * last amount, and the text in between. Either way the person checks every row in a preview before anything is saved.
  */
 
 export type SkipReason = "payment" | "credit";
@@ -157,6 +157,7 @@ const PAYMENT_WORDS = [
   "autopay",
   "auto debit payment",
   "trich no tu dong",
+  "pmt napas", // Sacombank: transfer from another bank to pay the card
 ];
 
 /** Money coming back to the card: also not spending. */
@@ -274,9 +275,9 @@ function rowFromColumns(cells: string[], columns: Columns, options: Required<Par
   }
   if (!parsed) return null;
 
-  // No description column found: use the longest text cell that isn't the date or a number.
+  // No description column found: use every text cell that isn't the date or a number.
   const description =
-    columns.description >= 0 ? cell(columns.description) : longestText(cells, options.plainNumbers, options.fallbackYear);
+    columns.description >= 0 ? cell(columns.description) : descriptionText(cells, options.plainNumbers, options.fallbackYear);
   if (isSummary(description)) return null;
   return {
     date,
@@ -286,14 +287,18 @@ function rowFromColumns(cells: string[], columns: Columns, options: Required<Par
   };
 }
 
-function longestText(cells: string[], plainNumbers: boolean, year: number | undefined): string {
+/** Card numbers and references: only digits, spaces and masks ("7817", "4123 XXXX XXXX 1234"). */
+const REFERENCE = /^[\dx*\s-]+$/i;
+
+/** All text cells of a row, in order, without dates, amounts and bare reference numbers. */
+function descriptionText(cells: string[], plainNumbers: boolean, year: number | undefined): string {
   return cells
     .map((c) => c.trim())
-    .filter((c) => c && !parseDate(c, year) && !parseAmount(c, plainNumbers))
-    .sort((a, b) => b.length - a.length)[0] ?? "";
+    .filter((c) => c && !REFERENCE.test(c) && !parseDate(c, year) && !parseAmount(c, plainNumbers))
+    .join(" ");
 }
 
-/** No header row: the first date, the last amount and the longest text of each row. */
+/** No usable columns: the first date, the last amount and the text in between of each row. */
 function guessRow(cells: string[], options: Required<ParseOptions>): StatementRow | null {
   const trimmed = cells.map((c) => c.trim()).filter(Boolean);
   const dateIndex = trimmed.findIndex((c) => parseDate(c, options.fallbackYear));
@@ -307,7 +312,7 @@ function guessRow(cells: string[], options: Required<ParseOptions>): StatementRo
   const parsed = amounts.at(-1);
   if (!parsed) return null;
 
-  const description = longestText(rest, options.plainNumbers, options.fallbackYear);
+  const description = descriptionText(rest, options.plainNumbers, options.fallbackYear);
   if (!description || isSummary(description)) return null;
   return { date, description: cleanDescription(description), amount: parsed.amount, skip: skipReason(description, parsed.negative) };
 }
@@ -315,7 +320,9 @@ function guessRow(cells: string[], options: Required<ParseOptions>): StatementRo
 /** Reads all transaction rows from a statement's cells. Rows that aren't transactions are dropped. */
 export function parseStatement(rows: string[][], options: ParseOptions): StatementRow[] {
   const full: Required<ParseOptions> = { ...options, fallbackYear: options.fallbackYear ?? guessYear(rows) ?? new Date().getFullYear() };
-  const header = findColumns(rows);
+  // PDF text has no real columns: a description like "Foody | Ho Chi Minh | VN" can take one cell
+  // or three, which shifts every cell after it. So only spreadsheets are read by header columns.
+  const header = options.plainNumbers ? findColumns(rows) : null;
   const result: StatementRow[] = [];
 
   if (header) {

@@ -110,6 +110,24 @@ describe("parseStatement", () => {
       { date: "2026-11-05", description: "THANH TOAN DU NO", amount: 2_000_000, skip: "payment" },
     ]);
   });
+
+  it("reads PDF rows whose description is split over several cells (Sacombank layout)", () => {
+    const rows = [
+      ["Ngày giao dịch", "Ngày bút toán", "Thẻ", "Diễn giải", "Số tiền (VND)"],
+      ["PREVIOUS BALANCE", "2.690.883"],
+      ["21-10-2026", "23-10-2026", "7817", "Foody", "Ho Chi Minh", "VN", "77.000"],
+      ["24-10-2026", "24-10-2026", "7817", "Shopee", "30.000"],
+      ["02-11-2026", "04-11-2026", "7817", "ANTHROPIC* CLAUDE SUB", "ANTHROPIC.COMUS", "593.619"],
+      ["02-11-2026", "0", "7817", "USD", "22.22+"],
+      ["13-11-2026", "13-11-2026", "7817", "PMT Napas IBFT 037473-1201", "SL1644323923", "2.700.000 CR"],
+    ];
+    expect(parseStatement(rows, { plainNumbers: false })).toEqual([
+      { date: "2026-10-21", description: "Foody Ho Chi Minh VN", amount: 77_000, skip: null },
+      { date: "2026-10-24", description: "Shopee", amount: 30_000, skip: null },
+      { date: "2026-11-02", description: "ANTHROPIC* CLAUDE SUB ANTHROPIC.COMUS", amount: 593_619, skip: null },
+      { date: "2026-11-13", description: "PMT Napas IBFT 037473-1201 SL1644323923", amount: 2_700_000, skip: "payment" },
+    ]);
+  });
 });
 
 describe("piecesToRows", () => {
