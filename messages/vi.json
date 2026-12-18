@@ -186,7 +186,8 @@
       "linkInvestHint": "Sẽ ghi thêm một lần mua ở trang Đầu tư với số tiền này."
     },
     "linkedTo": "→ {target}",
-    "importLink": "Nhập sao kê thẻ"
+    "importLink": "Nhập sao kê thẻ",
+    "remindersLink": "Chi định kỳ"
   },
   "statementImport": {
     "title": "Nhập sao kê thẻ tín dụng",
@@ -596,7 +597,7 @@
   },
   "help": {
     "title": "Hướng dẫn",
-    "subtitle": "Dùng HappyBudget trong 6 bước đơn giản.",
+    "subtitle": "Dùng HappyBudget trong 7 bước đơn giản.",
     "open": "Mở trang này",
     "installTitle": "Cài HappyBudget như một ứng dụng",
     "installText": "Trên điện thoại, mở trang trong trình duyệt. iPhone: bấm Chia sẻ rồi chọn \"Thêm vào MH chính\". Android: bấm menu ⋮ rồi chọn \"Thêm vào màn hình chính\". Biểu tượng chú heo sẽ xuất hiện như một app.",
@@ -636,6 +637,13 @@
           "Bấm \"Cập nhật giá\" khi giá thay đổi để thấy lãi lỗ của từng khoản."
         ]
       },
+      "reminders": {
+        "title": "Nhắc chi định kỳ",
+        "body": [
+          "Ở Thu chi, bấm \"Chi định kỳ\" để thêm những khoản lặp lại như thay nhớt xe, mua đồ cá nhân, cạo vôi răng, kèm chu kỳ (mỗi 2 tháng, 6 tháng…).",
+          "Lịch hiện ngày đến hạn, Tổng quan nhắc khoản nào sắp tới. Bấm \"Đã làm\" để dời sang lần sau và ghi luôn khoản chi."
+        ]
+      },
       "settings": {
         "title": "Cài đặt cho hợp với bạn",
         "body": [
@@ -643,6 +651,76 @@
           "Bạn có thể tải toàn bộ dữ liệu về dạng CSV hoặc xóa tài khoản bất cứ lúc nào."
         ]
       }
+    }
+  },
+  "reminders": {
+    "title": "Lịch chi định kỳ",
+    "subtitle": "Nhắc những khoản chi lặp lại như thay nhớt xe, mua đồ cá nhân, cạo vôi răng.",
+    "calendarTitle": "Lịch",
+    "listTitle": "Danh sách ({count})",
+    "empty": "Chưa có lịch nào. Thêm khoản chi định kỳ đầu tiên, ví dụ: Thay nhớt xe mỗi 2 tháng.",
+    "addTitle": "Thêm lịch định kỳ",
+    "every": {
+      "day": "{count, plural, =1 {Hằng ngày} other {Mỗi # ngày}}",
+      "week": "{count, plural, =1 {Hằng tuần} other {Mỗi # tuần}}",
+      "month": "{count, plural, =1 {Hằng tháng} other {Mỗi # tháng}}",
+      "year": "{count, plural, =1 {Hằng năm} other {Mỗi # năm}}"
+    },
+    "status": {
+      "overdue": "Quá hạn {days} ngày",
+      "today": "Hôm nay",
+      "soon": "{days, plural, =1 {Ngày mai} other {Còn # ngày}}",
+      "later": "Còn {days} ngày"
+    },
+    "dueOn": "Hạn {date}",
+    "lastDone": "Lần trước {date}",
+    "doneOnDay": "Đã làm: {name}",
+    "done": "Đã làm",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "confirmDelete": "Xóa lịch này? Các khoản chi đã ghi ở Thu chi vẫn được giữ.",
+    "dueSoonTitle": "Sắp đến hạn",
+    "dueSoonEmpty": "Không có khoản nào đến hạn trong 7 ngày tới.",
+    "openCalendar": "Xem lịch",
+    "form": {
+      "name": "Tên khoản chi",
+      "namePlaceholder": "Ví dụ: Thay nhớt xe",
+      "every": "Lặp lại mỗi",
+      "everyCount": "Số lần",
+      "everyUnit": "Đơn vị",
+      "units": {
+        "day": "ngày",
+        "week": "tuần",
+        "month": "tháng",
+        "year": "năm"
+      },
+      "lastDoneOn": "Lần gần nhất đã làm",
+      "nextDueOn": "Lần tới",
+      "optional": "không bắt buộc",
+      "datesHint": "Để trống “Lần tới” thì app tự tính: lần gần nhất cộng thêm chu kỳ (hoặc hôm nay).",
+      "amount": "Chi phí thường",
+      "category": "Danh mục chi",
+      "noCategory": "Không chọn",
+      "icon": "Biểu tượng",
+      "color": "Màu",
+      "note": "Ghi chú",
+      "notePlaceholder": "Ví dụ: tiệm quen ở đầu hẻm",
+      "submit": "Thêm lịch",
+      "saving": "Đang lưu...",
+      "added": "Đã thêm lịch!",
+      "save": "Lưu thay đổi",
+      "cancel": "Huỷ"
+    },
+    "doneForm": {
+      "title": "Đánh dấu đã làm",
+      "date": "Ngày làm",
+      "logExpense": "Ghi khoản chi này vào Thu chi",
+      "amount": "Số tiền",
+      "category": "Danh mục chi",
+      "submit": "Xong",
+      "saving": "Đang lưu...",
+      "cancel": "Huỷ",
+      "next": "Lần tới sẽ là {date}."
     }
   }
 }

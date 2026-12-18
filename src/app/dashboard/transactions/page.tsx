@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { FileUp, Link2 } from "lucide-react";
+import { CalendarClock, FileUp, Link2 } from "lucide-react";
 
 import { CategoryIcon } from "@/components/budget/category-badge";
 import { CategoryLabel } from "@/components/budget/category-label";
@@ -45,6 +45,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline">
+            <Link href="/dashboard/reminders">
+              <CalendarClock />
+              {t("remindersLink")}
+            </Link>
+          </Button>
           <Button asChild variant="outline">
             <Link href="/dashboard/transactions/import">
               <FileUp />
