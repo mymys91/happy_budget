@@ -316,8 +316,11 @@
       "color": "Color",
       "submit": "Add goal",
       "saving": "Saving...",
-      "added": "Goal added!"
+      "added": "Goal added!",
+      "save": "Save changes",
+      "cancel": "Cancel"
     },
+    "editGoal": "Edit goal",
     "editEntry": "Edit",
     "linked": "From an expense in Income & expenses",
     "linkedEditNote": "This came from an expense in Income & expenses; that expense's amount and date change too.",

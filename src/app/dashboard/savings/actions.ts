@@ -29,6 +29,22 @@ export async function addGoal(_prev: ActionState, formData: FormData): Promise<A
   return { ok: true };
 }
 
+const goalEditSchema = goalSchema.extend({ goalId: z.uuid() });
+
+/** Changes a goal's name, target, deadline, icon or color. Its saved money is untouched. */
+export async function updateGoal(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = goalEditSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return invalid(parsed.error.issues);
+
+  const { goalId, ...fields } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.from("savings_goals").update(fields).eq("id", goalId);
+  if (error) return failed("updating savings goal", error);
+
+  refresh();
+  return { ok: true };
+}
+
 export async function setGoalArchived(id: string, archived: boolean): Promise<ActionState> {
   if (!z.uuid().safeParse(id).success) return { error: "invalidInput" };
   const supabase = await createClient();

@@ -316,8 +316,11 @@
       "color": "Màu",
       "submit": "Thêm mục tiêu",
       "saving": "Đang lưu...",
-      "added": "Đã thêm mục tiêu!"
+      "added": "Đã thêm mục tiêu!",
+      "save": "Lưu thay đổi",
+      "cancel": "Huỷ"
     },
+    "editGoal": "Sửa mục tiêu",
     "editEntry": "Sửa",
     "linked": "Từ khoản chi ở Thu chi",
     "linkedEditNote": "Khoản này đến từ một khoản chi ở Thu chi, số tiền và ngày của khoản chi cũng sẽ được sửa theo.",
