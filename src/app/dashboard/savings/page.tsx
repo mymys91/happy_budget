@@ -15,9 +15,10 @@ import { cn } from "@/lib/utils";
 
 import { PageHeader } from "../page-header";
 import { setGoalArchived } from "./actions";
-import { AddGoalForm } from "./add-goal-form";
+import { EditableGoalCard } from "./editable-goal-card";
 import { SavingsEntryForm } from "./entry-form";
 import { SavingsEntryRow } from "./entry-row";
+import { GoalForm } from "./goal-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("savings");
@@ -61,9 +62,7 @@ export default async function SavingsPage() {
 
           {archived.length > 0 && (
             <details className="rounded-3xl border border-border bg-card p-4">
-              <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">
-                {t("archived", { count: archived.length })}
-              </summary>
+              <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">{t("archived", { count: archived.length })}</summary>
               <ul className="mt-3 flex flex-col divide-y divide-border">
                 {archived.map((p) => (
                   <li key={p.goal.id} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -89,7 +88,7 @@ export default async function SavingsPage() {
             <CardTitle>{t("addTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <AddGoalForm />
+            <GoalForm />
           </CardContent>
         </Card>
       </div>
@@ -102,72 +101,77 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
   const format = await getFormatter();
   const Icon = goalIcon(p.goal.icon);
 
+  const heading = (
+    <>
+      <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", categoryColor(p.goal.color))}>
+        <Icon className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <CardTitle className="break-words">{p.goal.name}</CardTitle>
+        <CardDescription>
+          {p.goal.deadline
+            ? t("byDate", {
+                date: format.dateTime(new Date(`${p.goal.deadline}T00:00:00`), {
+                  day: "numeric",
+                  month: "numeric",
+                  year: "numeric",
+                }),
+              })
+            : t("noDeadline")}
+        </CardDescription>
+      </div>
+    </>
+  );
+
   return (
-    <Card>
-      <CardHeader className="flex-row items-start gap-4">
-        <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", categoryColor(p.goal.color))}>
-          <Icon className="size-6" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <CardTitle className="break-words">{p.goal.name}</CardTitle>
-          <CardDescription>
-            {p.goal.deadline
-              ? t("byDate", { date: format.dateTime(new Date(`${p.goal.deadline}T00:00:00`), { day: "numeric", month: "numeric", year: "numeric" }) })
-              : t("noDeadline")}
-          </CardDescription>
-        </div>
-        <ConfirmActionButton
-          action={setGoalArchived.bind(null, p.goal.id, true)}
-          label={t("archive")}
-          confirmText={t("confirmArchive")}
-          icon="archive"
-        />
-      </CardHeader>
+    <EditableGoalCard
+      goal={p.goal}
+      heading={heading}
+      actions={
+        <ConfirmActionButton action={setGoalArchived.bind(null, p.goal.id, true)} label={t("archive")} confirmText={t("confirmArchive")} icon="archive" />
+      }
+    >
+      <div className="flex flex-col gap-2">
+        <dl className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-3 sm:gap-2">
+          <GoalStat label={t("saved")} value={formatVnd(p.saved)} />
+          <GoalStat label={t("target", { percent: Math.round(p.ratio * 100) })} value={formatVnd(p.goal.target)} />
+          <GoalStat
+            label={t("stillNeeded")}
+            value={p.reached ? "0 ₫" : formatVnd(p.remaining)}
+            className={p.reached ? "text-secondary-foreground" : "text-primary"}
+          />
+        </dl>
+        <ProgressBar ratio={p.ratio} status={p.reached ? "ok" : p.overdue ? "over" : "warning"} />
+        <p className={cn("text-sm", p.overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
+          {p.reached ? (
+            <span className="font-semibold text-secondary-foreground">
+              <PartyPopper className="mr-1 inline size-4" />
+              {t("reached")}
+            </span>
+          ) : p.overdue ? (
+            t("overdue", { amount: formatVnd(p.remaining) })
+          ) : p.perMonth !== null ? (
+            t("perMonth", {
+              amount: formatVnd(p.perMonth),
+              months: p.monthsLeft ?? 1,
+            })
+          ) : null}
+        </p>
+      </div>
 
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <dl className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-3 sm:gap-2">
-            <GoalStat label={t("saved")} value={formatVnd(p.saved)} />
-            <GoalStat label={t("target", { percent: Math.round(p.ratio * 100) })} value={formatVnd(p.goal.target)} />
-            <GoalStat
-              label={t("stillNeeded")}
-              value={p.reached ? "0 ₫" : formatVnd(p.remaining)}
-              className={p.reached ? "text-secondary-foreground" : "text-primary"}
-            />
-          </dl>
-          <ProgressBar ratio={p.ratio} status={p.reached ? "ok" : p.overdue ? "over" : "warning"} />
-          <p className={cn("text-sm", p.overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
-            {p.reached ? (
-              <span className="font-semibold text-secondary-foreground">
-                <PartyPopper className="mr-1 inline size-4" />
-                {t("reached")}
-              </span>
-            ) : p.overdue ? (
-              t("overdue", { amount: formatVnd(p.remaining) })
-            ) : p.perMonth !== null ? (
-              t("perMonth", { amount: formatVnd(p.perMonth), months: p.monthsLeft ?? 1 })
-            ) : (
-              null
-            )}
-          </p>
-        </div>
+      <SavingsEntryForm goalId={p.goal.id} today={today} />
 
-        <SavingsEntryForm goalId={p.goal.id} today={today} />
-
-        {p.entries.length > 0 && (
-          <details>
-            <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
-              {t("history", { count: p.entries.length })}
-            </summary>
-            <ul className="mt-2 flex flex-col divide-y divide-border">
-              {p.entries.slice(0, 20).map((e) => (
-                <SavingsEntryRow key={e.id} entry={e} />
-              ))}
-            </ul>
-          </details>
-        )}
-      </CardContent>
-    </Card>
+      {p.entries.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">{t("history", { count: p.entries.length })}</summary>
+          <ul className="mt-2 flex flex-col divide-y divide-border">
+            {p.entries.slice(0, 20).map((e) => (
+              <SavingsEntryRow key={e.id} entry={e} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </EditableGoalCard>
   );
 }
 
