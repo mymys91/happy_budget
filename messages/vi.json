@@ -660,7 +660,6 @@
   },
   "reminders": {
     "title": "Lịch chi định kỳ",
-    "subtitle": "Nhắc những khoản chi lặp lại như thay nhớt xe, mua đồ cá nhân, cạo vôi răng.",
     "calendarTitle": "Lịch",
     "listTitle": "Danh sách ({count})",
     "empty": "Chưa có lịch nào. Thêm khoản chi định kỳ đầu tiên, ví dụ: Thay nhớt xe mỗi 2 tháng.",

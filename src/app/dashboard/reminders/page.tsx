@@ -29,7 +29,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")}>
+      <PageHeader title={t("title")}>
         <MonthSwitcher month={month} startDay={1} basePath="/dashboard/reminders" />
       </PageHeader>
 
