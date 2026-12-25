@@ -15,6 +15,7 @@ import type { SavingsEntry } from "@/lib/savings/progress";
 import { cn } from "@/lib/utils";
 
 import { deleteSavingsEntry, updateSavingsEntry } from "./actions";
+import { ExpectedInterestField } from "./expected-interest-field";
 
 /** One line of a goal's history, with an inline form to fix the amount, date or note. */
 export function SavingsEntryRow({ entry }: { entry: SavingsEntry }) {
@@ -38,6 +39,7 @@ export function SavingsEntryRow({ entry }: { entry: SavingsEntry }) {
             <MoneyInput name="amount" defaultValue={Math.abs(entry.amount)} required aria-label={t("entry.amount")} autoFocus />
             <Input name="occurredOn" type="date" defaultValue={entry.occurred_on} required aria-label={t("entry.date")} />
           </div>
+          {isIn && <ExpectedInterestField defaultValue={entry.expected_interest} />}
           <Input name="note" defaultValue={entry.note ?? ""} maxLength={200} placeholder={t("entry.notePlaceholder")} aria-label={t("entry.note")} />
           {entry.transaction_id && <p className="text-xs text-muted-foreground">{t("linkedEditNote")}</p>}
           <FormMessage state={state} />
@@ -63,9 +65,14 @@ export function SavingsEntryRow({ entry }: { entry: SavingsEntry }) {
         {entry.transaction_id && <Link2 className="size-3.5 shrink-0" aria-label={t("linked")} />}
         <span className="truncate">{entry.note}</span>
       </span>
-      <span className={cn("font-semibold tabular-nums", isIn ? "text-secondary-foreground" : "text-destructive")}>
-        {isIn ? "+" : "−"}
-        {formatVnd(Math.abs(entry.amount))}
+      <span className="text-right tabular-nums">
+        <span className={cn("block font-semibold", isIn ? "text-secondary-foreground" : "text-destructive")}>
+          {isIn ? "+" : "−"}
+          {formatVnd(Math.abs(entry.amount))}
+        </span>
+        {entry.expected_interest > 0 && (
+          <span className="block text-xs text-muted-foreground">{t("entryInterest", { amount: formatVnd(entry.expected_interest) })}</span>
+        )}
       </span>
       <Button
         type="button"

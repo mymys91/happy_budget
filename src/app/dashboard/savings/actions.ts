@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { failed, invalid, isoDate, money, note, refresh, type ActionState } from "@/lib/action-helpers";
+import { failed, invalid, isoDate, money, note, optionalMoney, refresh, type ActionState } from "@/lib/action-helpers";
 import { CATEGORY_COLORS } from "@/lib/budget/categories";
 import { GOAL_ICONS } from "@/lib/savings/icons";
 import { createClient } from "@/lib/supabase/server";
@@ -58,6 +58,7 @@ const entrySchema = z.object({
   goalId: z.uuid(),
   direction: z.enum(["in", "out"]),
   amount: money,
+  expectedInterest: optionalMoney,
   occurredOn: isoDate,
   note,
 });
@@ -67,11 +68,12 @@ export async function addSavingsEntry(_prev: ActionState, formData: FormData): P
   const parsed = entrySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error.issues);
 
-  const { goalId, direction, amount, occurredOn, note: entryNote } = parsed.data;
+  const { goalId, direction, amount, expectedInterest, occurredOn, note: entryNote } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.from("savings_entries").insert({
     goal_id: goalId,
     amount: direction === "in" ? amount : -amount,
+    expected_interest: direction === "in" ? expectedInterest : 0,
     occurred_on: occurredOn,
     note: entryNote,
   });
@@ -83,18 +85,19 @@ export async function addSavingsEntry(_prev: ActionState, formData: FormData): P
 
 const entryEditSchema = entrySchema.omit({ goalId: true }).extend({ entryId: z.uuid() });
 
-/** Edits an entry. An entry paid by an expense updates that expense too (see update_savings_entry()). */
+/** Edits an entry. An entry paid by an expense updates that expense too, except the interest (see update_savings_entry()). */
 export async function updateSavingsEntry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = entryEditSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error.issues);
 
-  const { entryId, direction, amount, occurredOn, note: entryNote } = parsed.data;
+  const { entryId, direction, amount, expectedInterest, occurredOn, note: entryNote } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_savings_entry", {
     p_entry_id: entryId,
     p_amount: direction === "in" ? amount : -amount,
     p_occurred_on: occurredOn,
     p_note: entryNote,
+    p_expected_interest: direction === "in" ? expectedInterest : 0,
   });
   if (error) return failed("updating savings entry", error);
 

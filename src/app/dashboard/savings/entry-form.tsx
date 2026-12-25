@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action-helpers";
 
 import { addSavingsEntry } from "./actions";
+import { ExpectedInterestField } from "./expected-interest-field";
 
 /** Collapsed to two buttons; opens a small form to put money in or take it out. */
 export function SavingsEntryForm({ goalId, today }: { goalId: string; today: string }) {
@@ -47,6 +48,7 @@ export function SavingsEntryForm({ goalId, today }: { goalId: string; today: str
         <MoneyInput name="amount" placeholder="0" required aria-label={t("amount")} autoFocus />
         <Input name="occurredOn" type="date" defaultValue={today} required aria-label={t("date")} />
       </div>
+      {direction === "in" && <ExpectedInterestField />}
       <Input name="note" maxLength={200} placeholder={t("notePlaceholder")} aria-label={t("note")} />
       <FormMessage state={state} />
       <div className="flex gap-2">
