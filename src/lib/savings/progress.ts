@@ -13,6 +13,8 @@ export type SavingsEntry = {
   id: string;
   goal_id: string;
   amount: number; // positive = saved, negative = taken out
+  /** Interest the user expects on this deposit. 0 for withdrawals. Never part of the linked expense. */
+  expected_interest: number;
   occurred_on: string;
   note: string | null;
   /** Set when an expense in Income & expenses paid into the goal. */
@@ -21,7 +23,10 @@ export type SavingsEntry = {
 
 export type GoalProgress = {
   goal: SavingsGoal;
+  /** Deposits minus withdrawals, plus expected interest. */
   saved: number;
+  /** The expected interest included in `saved`. */
+  expectedInterest: number;
   remaining: number;
   /** saved / target, capped between 0 and 1. */
   ratio: number;
@@ -37,7 +42,8 @@ export type GoalProgress = {
 
 export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], today: string): GoalProgress {
   const own = entries.filter((e) => e.goal_id === goal.id);
-  const saved = own.reduce((sum, e) => sum + e.amount, 0);
+  const expectedInterest = own.reduce((sum, e) => sum + e.expected_interest, 0);
+  const saved = own.reduce((sum, e) => sum + e.amount, 0) + expectedInterest;
   const remaining = Math.max(goal.target - saved, 0);
   const reached = saved >= goal.target;
 
@@ -54,6 +60,7 @@ export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], to
   return {
     goal,
     saved,
+    expectedInterest,
     remaining,
     ratio: Math.min(Math.max(saved / goal.target, 0), 1),
     reached,

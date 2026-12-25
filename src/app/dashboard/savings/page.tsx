@@ -33,6 +33,7 @@ export default async function SavingsPage() {
   const active = progress.filter((p) => !p.goal.archived);
   const archived = progress.filter((p) => p.goal.archived);
   const totalSaved = active.reduce((sum, p) => sum + p.saved, 0);
+  const totalInterest = active.reduce((sum, p) => sum + p.expectedInterest, 0);
   const totalNeeded = active.reduce((sum, p) => sum + p.remaining, 0);
 
   return (
@@ -43,6 +44,7 @@ export default async function SavingsPage() {
             <div>
               <p className="text-xs font-medium text-muted-foreground">{t("totalSaved")}</p>
               <p className="text-2xl font-bold tabular-nums text-secondary-foreground">{formatVnd(totalSaved)}</p>
+              {totalInterest > 0 && <p className="text-xs text-muted-foreground">{t("includesInterest", { amount: formatVnd(totalInterest) })}</p>}
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground">{t("totalNeeded")}</p>
@@ -141,6 +143,9 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
             className={p.reached ? "text-secondary-foreground" : "text-primary"}
           />
         </dl>
+        {p.expectedInterest > 0 && (
+          <p className="text-xs text-muted-foreground">{t("savedIncludesInterest", { amount: formatVnd(p.expectedInterest) })}</p>
+        )}
         <ProgressBar ratio={p.ratio} status={p.reached ? "ok" : p.overdue ? "over" : "warning"} />
         <p className={cn("text-sm", p.overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
           {p.reached ? (

@@ -52,14 +52,14 @@ const DATASETS: Record<string, Dataset> = {
     },
   },
   savings: {
-    header: ["date", "goal", "goal_target_vnd", "amount_vnd", "note"],
+    header: ["date", "goal", "goal_target_vnd", "amount_vnd", "expected_interest_vnd", "note"],
     async load(supabase) {
       const [entries, goals] = await Promise.all([
-        supabase.from("savings_entries").select("occurred_on, amount, note, goal_id").order("occurred_on"),
+        supabase.from("savings_entries").select("occurred_on, amount, expected_interest, note, goal_id").order("occurred_on"),
         supabase.from("savings_goals").select("id, name, target"),
       ]);
       const byId = new Map(must(goals, "goals").map((g) => [g.id, g]));
-      return must(entries, "savings entries").map((e) => [e.occurred_on, byId.get(e.goal_id)?.name, byId.get(e.goal_id)?.target, e.amount, e.note]);
+      return must(entries, "savings entries").map((e) => [e.occurred_on, byId.get(e.goal_id)?.name, byId.get(e.goal_id)?.target, e.amount, e.expected_interest, e.note]);
     },
   },
   investments: {

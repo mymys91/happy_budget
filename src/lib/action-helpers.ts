@@ -20,6 +20,20 @@ export const money = z.string().transform((value, ctx) => {
   return amount;
 });
 
+/** Like `money`, but empty, 0 or a missing field means 0. */
+export const optionalMoney = z
+  .string()
+  .default("")
+  .transform((value, ctx) => {
+    if (value.trim() === "") return 0;
+    const amount = parseVndInput(value);
+    if (amount === null || amount < 0) {
+      ctx.addIssue({ code: "custom", message: "invalidAmount" });
+      return z.NEVER;
+    }
+    return amount;
+  });
+
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** Optional short note: trimmed, empty becomes null. */

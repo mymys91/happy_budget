@@ -14,9 +14,9 @@ describe("savings progress", () => {
     const p = buildGoalProgress(
       goal,
       [
-        { id: "1", goal_id: "g", amount: 5_000_000, occurred_on: "2026-11-01", note: null, transaction_id: null },
-        { id: "2", goal_id: "g", amount: -1_000_000, occurred_on: "2026-11-20", note: null, transaction_id: null },
-        { id: "3", goal_id: "other", amount: 9_000_000, occurred_on: "2026-11-20", note: null, transaction_id: null },
+        { id: "1", goal_id: "g", amount: 5_000_000, expected_interest: 0, occurred_on: "2026-11-01", note: null, transaction_id: null },
+        { id: "2", goal_id: "g", amount: -1_000_000, expected_interest: 0, occurred_on: "2026-11-20", note: null, transaction_id: null },
+        { id: "3", goal_id: "other", amount: 9_000_000, expected_interest: 0, occurred_on: "2026-11-20", note: null, transaction_id: null },
       ],
       "2026-12-12",
     );
@@ -28,8 +28,23 @@ describe("savings progress", () => {
     expect(p.entries).toHaveLength(2);
   });
 
+  it("counts expected interest as saved money", () => {
+    const p = buildGoalProgress(
+      goal,
+      [
+        { id: "1", goal_id: "g", amount: 10_000_000, expected_interest: 500_000, occurred_on: "2026-11-01", note: null, transaction_id: "t" },
+        { id: "2", goal_id: "g", amount: -1_000_000, expected_interest: 0, occurred_on: "2026-11-20", note: null, transaction_id: null },
+        { id: "3", goal_id: "other", amount: 1_000_000, expected_interest: 90_000, occurred_on: "2026-11-20", note: null, transaction_id: null },
+      ],
+      "2026-12-12",
+    );
+    expect(p.expectedInterest).toBe(500_000);
+    expect(p.saved).toBe(9_500_000);
+    expect(p.remaining).toBe(2_500_000);
+  });
+
   it("marks reached and overdue goals", () => {
-    const reached = buildGoalProgress(goal, [{ id: "1", goal_id: "g", amount: 13_000_000, occurred_on: "2026-11-01", note: null, transaction_id: null }], "2026-12-12");
+    const reached = buildGoalProgress(goal, [{ id: "1", goal_id: "g", amount: 13_000_000, expected_interest: 0, occurred_on: "2026-11-01", note: null, transaction_id: null }], "2026-12-12");
     expect(reached.reached).toBe(true);
     expect(reached.ratio).toBe(1);
     expect(reached.perMonth).toBe(0);
