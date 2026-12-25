@@ -660,7 +660,6 @@
   },
   "reminders": {
     "title": "Recurring expenses",
-    "subtitle": "Reminders for things you pay every so often: oil changes, toiletries, dental cleaning.",
     "calendarTitle": "Calendar",
     "listTitle": "All reminders ({count})",
     "empty": "No reminders yet. Add your first one, for example: Oil change every 2 months.",
