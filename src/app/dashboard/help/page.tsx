@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ClipboardList, Lightbulb, PiggyBank, ReceiptText, Settings, TrendingUp } from "lucide-react";
+import { CalendarClock, ClipboardList, Lightbulb, PiggyBank, ReceiptText, Settings, TrendingUp } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -19,6 +19,7 @@ const STEPS = [
   { key: "review", icon: Lightbulb, href: "/dashboard" },
   { key: "savings", icon: PiggyBank, href: "/dashboard/savings" },
   { key: "invest", icon: TrendingUp, href: "/dashboard/investments" },
+  { key: "reminders", icon: CalendarClock, href: "/dashboard/reminders" },
   { key: "settings", icon: Settings, href: "/dashboard/settings" },
 ] as const;
 

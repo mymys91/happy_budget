@@ -15,10 +15,17 @@ const ITEMS = [
   { href: "/dashboard/investments", key: "investments", icon: TrendingUp },
 ] as const;
 
+/** Pages without their own tab (to keep the phone bar to five items) light up their parent tab. */
+const PARENT_TAB: Record<string, string> = {
+  "/dashboard/categories": "/dashboard/plan",
+  "/dashboard/reminders": "/dashboard/transactions",
+};
+
 /**
  * Tabs at the top on computers, a thumb-friendly bar at the bottom on phones.
- * Categories are reached from the Plan page, to keep the phone bar to five items.
+ * Categories are reached from the Plan page, recurring reminders from Transactions.
  */
+
 export function DashboardNav() {
   const t = useTranslations("dashboardNav");
   const pathname = usePathname();
@@ -33,7 +40,8 @@ export function DashboardNav() {
           const active =
             href === "/dashboard"
               ? pathname === href
-              : pathname.startsWith(href) || (href === "/dashboard/plan" && pathname.startsWith("/dashboard/categories"));
+              : pathname.startsWith(href) ||
+                Object.entries(PARENT_TAB).some(([child, parent]) => parent === href && pathname.startsWith(child));
           return (
             <li key={href}>
               <Link

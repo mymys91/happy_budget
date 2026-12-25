@@ -186,7 +186,8 @@
       "linkInvestHint": "A buy with this amount is added on the Investments page."
     },
     "linkedTo": "→ {target}",
-    "importLink": "Import card statement"
+    "importLink": "Import card statement",
+    "remindersLink": "Recurring"
   },
   "statementImport": {
     "title": "Import card statement",
@@ -596,7 +597,7 @@
   },
   "help": {
     "title": "Guide",
-    "subtitle": "Use HappyBudget in 6 simple steps.",
+    "subtitle": "Use HappyBudget in 7 simple steps.",
     "open": "Open this page",
     "installTitle": "Install HappyBudget like an app",
     "installText": "On your phone, open the site in the browser. iPhone: tap Share, then \"Add to Home Screen\". Android: tap the ⋮ menu, then \"Add to Home screen\". The piggy icon then opens it like an app.",
@@ -636,6 +637,13 @@
           "Use \"Update price\" when the price changes to see your profit on each holding."
         ]
       },
+      "reminders": {
+        "title": "Remember recurring expenses",
+        "body": [
+          "In Transactions, tap \"Recurring\" to add things you pay every so often, like an oil change, toiletries or dental cleaning, with how often they repeat.",
+          "The calendar shows when each is due and the Overview lists what is coming up. Tap \"Done\" to move it to next time and log the expense."
+        ]
+      },
       "settings": {
         "title": "Make it yours",
         "body": [
@@ -643,6 +651,76 @@
           "Download all your data as CSV or delete your account at any time."
         ]
       }
+    }
+  },
+  "reminders": {
+    "title": "Recurring expenses",
+    "subtitle": "Reminders for things you pay every so often: oil changes, toiletries, dental cleaning.",
+    "calendarTitle": "Calendar",
+    "listTitle": "All reminders ({count})",
+    "empty": "No reminders yet. Add your first one, for example: Oil change every 2 months.",
+    "addTitle": "New reminder",
+    "every": {
+      "day": "{count, plural, =1 {Every day} other {Every # days}}",
+      "week": "{count, plural, =1 {Every week} other {Every # weeks}}",
+      "month": "{count, plural, =1 {Every month} other {Every # months}}",
+      "year": "{count, plural, =1 {Every year} other {Every # years}}"
+    },
+    "status": {
+      "overdue": "{days, plural, =1 {1 day overdue} other {# days overdue}}",
+      "today": "Due today",
+      "soon": "{days, plural, =1 {Tomorrow} other {In # days}}",
+      "later": "In {days} days"
+    },
+    "dueOn": "Due {date}",
+    "lastDone": "Last done {date}",
+    "doneOnDay": "Done: {name}",
+    "done": "Done",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete this reminder? Expenses already logged stay in Transactions.",
+    "dueSoonTitle": "Coming up",
+    "dueSoonEmpty": "Nothing due in the next 7 days.",
+    "openCalendar": "Open calendar",
+    "form": {
+      "name": "What is it",
+      "namePlaceholder": "e.g. Motorbike oil change",
+      "every": "Repeats every",
+      "everyCount": "Count",
+      "everyUnit": "Unit",
+      "units": {
+        "day": "days",
+        "week": "weeks",
+        "month": "months",
+        "year": "years"
+      },
+      "lastDoneOn": "Last done",
+      "nextDueOn": "Next due",
+      "optional": "optional",
+      "datesHint": "Leave “Next due” empty and the app works it out: last done plus the interval (or today).",
+      "amount": "Usual cost",
+      "category": "Expense category",
+      "noCategory": "None",
+      "icon": "Icon",
+      "color": "Color",
+      "note": "Note",
+      "notePlaceholder": "e.g. the shop at the corner",
+      "submit": "Add reminder",
+      "saving": "Saving...",
+      "added": "Reminder added!",
+      "save": "Save changes",
+      "cancel": "Cancel"
+    },
+    "doneForm": {
+      "title": "Mark as done",
+      "date": "Done on",
+      "logExpense": "Also log this expense in Transactions",
+      "amount": "Amount",
+      "category": "Expense category",
+      "submit": "Done",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "next": "Next time will be {date}."
     }
   }
 }
