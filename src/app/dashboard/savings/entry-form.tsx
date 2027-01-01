@@ -12,16 +12,20 @@ import type { ActionState } from "@/lib/action-helpers";
 
 import { addSavingsEntry } from "./actions";
 import { ExpectedInterestField } from "./expected-interest-field";
+import { MaturityField } from "./maturity-field";
 
 /** Collapsed to two buttons; opens a small form to put money in or take it out. */
 export function SavingsEntryForm({ goalId, today }: { goalId: string; today: string }) {
   const t = useTranslations("savings.entry");
   const [direction, setDirection] = useState<"in" | "out" | null>(null);
+  const [occurredOn, setOccurredOn] = useState(today);
   const [state, formAction, isPending] = useActionState<ActionState, FormData>(addSavingsEntry, {});
 
   useEffect(() => {
-    if (state.ok) setDirection(null);
-  }, [state]);
+    if (!state.ok) return;
+    setDirection(null);
+    setOccurredOn(today);
+  }, [state, today]);
 
   if (!direction) {
     return (
@@ -46,9 +50,14 @@ export function SavingsEntryForm({ goalId, today }: { goalId: string; today: str
       <p className="text-sm font-semibold">{direction === "in" ? t("inTitle") : t("outTitle")}</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <MoneyInput name="amount" placeholder="0" required aria-label={t("amount")} autoFocus />
-        <Input name="occurredOn" type="date" defaultValue={today} required aria-label={t("date")} />
+        <Input name="occurredOn" type="date" value={occurredOn} onChange={(e) => setOccurredOn(e.target.value)} required aria-label={t("date")} />
       </div>
-      {direction === "in" && <ExpectedInterestField />}
+      {direction === "in" && (
+        <div className="grid items-start gap-3 sm:grid-cols-2 sm:gap-2">
+          <ExpectedInterestField />
+          <MaturityField depositedOn={occurredOn} />
+        </div>
+      )}
       <Input name="note" maxLength={200} placeholder={t("notePlaceholder")} aria-label={t("note")} />
       <FormMessage state={state} />
       <div className="flex gap-2">

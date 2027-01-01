@@ -54,26 +54,36 @@ export async function setGoalArchived(id: string, archived: boolean): Promise<Ac
   return { ok: true };
 }
 
-const entrySchema = z.object({
+const entryFields = z.object({
   goalId: z.uuid(),
   direction: z.enum(["in", "out"]),
   amount: money,
   expectedInterest: optionalMoney,
   occurredOn: isoDate,
+  maturesOn: z.union([isoDate, z.literal("")]).default("").transform((v) => v || null),
   note,
 });
+
+/** A deposit matures after the day it was made. */
+const maturesAfterDeposit = [
+  (e: { occurredOn: string; maturesOn: string | null }) => e.maturesOn === null || e.maturesOn > e.occurredOn,
+  { message: "invalidMaturity" },
+] as const;
+
+const entrySchema = entryFields.refine(...maturesAfterDeposit);
 
 /** Adds money to a goal ("in") or records money taken out of it ("out"). */
 export async function addSavingsEntry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = entrySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error.issues);
 
-  const { goalId, direction, amount, expectedInterest, occurredOn, note: entryNote } = parsed.data;
+  const { goalId, direction, amount, expectedInterest, occurredOn, maturesOn, note: entryNote } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.from("savings_entries").insert({
     goal_id: goalId,
     amount: direction === "in" ? amount : -amount,
     expected_interest: direction === "in" ? expectedInterest : 0,
+    matures_on: direction === "in" ? maturesOn : null,
     occurred_on: occurredOn,
     note: entryNote,
   });
@@ -83,14 +93,14 @@ export async function addSavingsEntry(_prev: ActionState, formData: FormData): P
   return { ok: true };
 }
 
-const entryEditSchema = entrySchema.omit({ goalId: true }).extend({ entryId: z.uuid() });
+const entryEditSchema = entryFields.omit({ goalId: true }).extend({ entryId: z.uuid() }).refine(...maturesAfterDeposit);
 
-/** Edits an entry. An entry paid by an expense updates that expense too, except the interest (see update_savings_entry()). */
+/** Edits an entry. An entry paid by an expense updates that expense too, except the interest and maturity date (see update_savings_entry()). */
 export async function updateSavingsEntry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = entryEditSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error.issues);
 
-  const { entryId, direction, amount, expectedInterest, occurredOn, note: entryNote } = parsed.data;
+  const { entryId, direction, amount, expectedInterest, occurredOn, maturesOn, note: entryNote } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_savings_entry", {
     p_entry_id: entryId,
@@ -98,6 +108,7 @@ export async function updateSavingsEntry(_prev: ActionState, formData: FormData)
     p_occurred_on: occurredOn,
     p_note: entryNote,
     p_expected_interest: direction === "in" ? expectedInterest : 0,
+    p_matures_on: direction === "in" ? maturesOn : null,
   });
   if (error) return failed("updating savings entry", error);
 

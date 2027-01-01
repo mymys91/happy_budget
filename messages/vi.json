@@ -273,6 +273,7 @@
   },
   "budgetErrors": {
     "invalidAmount": "Vui lòng nhập số tiền lớn hơn 0.",
+    "invalidMaturity": "Ngày đáo hạn phải sau ngày gửi.",
     "invalidInput": "Thông tin còn thiếu hoặc chưa hợp lệ.",
     "saveFailed": "Chưa lưu được. Vui lòng thử lại."
   },
@@ -283,6 +284,9 @@
     "includesInterest": "gồm lãi dự kiến {amount}",
     "savedIncludesInterest": "\"Đã có\" gồm lãi dự kiến {amount}.",
     "entryInterest": "+ lãi dự kiến {amount}",
+    "maturesOn": "Đáo hạn {date}",
+    "matured": "Đã quá đáo hạn {days} ngày, cần cập nhật",
+    "maturedCount": "{count} khoản đã đáo hạn, cần cập nhật",
     "empty": "Chưa có mục tiêu nào. Thêm mục tiêu đầu tiên: du lịch, học phí, quỹ dự phòng…",
     "addTitle": "Mục tiêu mới",
     "archived": "Mục tiêu đã xong hoặc đã ẩn ({count})",
@@ -305,6 +309,8 @@
       "amount": "Số tiền",
       "expectedInterest": "Lãi dự kiến (không bắt buộc)",
       "expectedInterestHint": "Cộng vào số tiền đã để dành, không tính vào Thu chi.",
+      "maturesOn": "Ngày đáo hạn (không bắt buộc)",
+      "maturesOnHint": "Qua ngày này, app sẽ nhắc bạn cập nhật khoản tiết kiệm.",
       "date": "Ngày",
       "note": "Ghi chú",
       "notePlaceholder": "Ghi chú (không bắt buộc)",
@@ -632,7 +638,8 @@
         "title": "Đặt mục tiêu tiết kiệm",
         "body": [
           "Tạo mục tiêu với số tiền cần đạt và hạn hoàn thành.",
-          "App cho biết đã có bao nhiêu, còn cần bao nhiêu và mỗi tháng nên để dành bao nhiêu."
+          "App cho biết đã có bao nhiêu, còn cần bao nhiêu và mỗi tháng nên để dành bao nhiêu.",
+          "Khi thêm tiền, bạn có thể nhập ngày đáo hạn. Qua ngày đó, khoản tiết kiệm sẽ có nhãn cảnh báo để bạn cập nhật: nhập ngày đáo hạn mới nếu gửi tiếp, hoặc xóa trống ngày này nếu đã tất toán."
         ]
       },
       "invest": {

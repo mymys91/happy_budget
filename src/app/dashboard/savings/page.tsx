@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { PartyPopper } from "lucide-react";
+import { PartyPopper, TriangleAlert } from "lucide-react";
 
 import { ConfirmActionButton } from "@/components/budget/confirm-action-button";
 import { ProgressBar } from "@/components/budget/progress-bar";
@@ -121,6 +121,12 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
               })
             : t("noDeadline")}
         </CardDescription>
+        {p.maturedCount > 0 && (
+          <p className="mt-1 inline-flex items-center gap-1 rounded-xl bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
+            <TriangleAlert className="size-3.5 shrink-0" />
+            {t("maturedCount", { count: p.maturedCount })}
+          </p>
+        )}
       </div>
     </>
   );
@@ -167,11 +173,11 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
       <SavingsEntryForm goalId={p.goal.id} today={today} />
 
       {p.entries.length > 0 && (
-        <details>
+        <details open={p.maturedCount > 0}>
           <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">{t("history", { count: p.entries.length })}</summary>
           <ul className="mt-2 flex flex-col divide-y divide-border">
             {p.entries.slice(0, 20).map((e) => (
-              <SavingsEntryRow key={e.id} entry={e} />
+              <SavingsEntryRow key={e.id} entry={e} today={today} />
             ))}
           </ul>
         </details>

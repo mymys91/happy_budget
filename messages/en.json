@@ -273,6 +273,7 @@
   },
   "budgetErrors": {
     "invalidAmount": "Please enter an amount greater than 0.",
+    "invalidMaturity": "The maturity date must be after the deposit date.",
     "invalidInput": "Some information is missing or not valid.",
     "saveFailed": "Could not save. Please try again."
   },
@@ -283,6 +284,9 @@
     "includesInterest": "includes {amount} expected interest",
     "savedIncludesInterest": "\"Saved\" includes {amount} expected interest.",
     "entryInterest": "+ expected interest {amount}",
+    "maturesOn": "Matures {date}",
+    "matured": "{days, plural, =1 {Matured 1 day ago} other {Matured # days ago}}, please update",
+    "maturedCount": "{count, plural, =1 {1 deposit has} other {# deposits have}} matured, please update",
     "empty": "No goals yet. Add your first one: a trip, school fees, an emergency fund…",
     "addTitle": "New goal",
     "archived": "Finished or hidden goals ({count})",
@@ -305,6 +309,8 @@
       "amount": "Amount",
       "expectedInterest": "Expected interest (optional)",
       "expectedInterestHint": "Added to what you have saved, not to Income & expenses.",
+      "maturesOn": "Maturity date (optional)",
+      "maturesOnHint": "After this date, the app reminds you to update the deposit.",
       "date": "Date",
       "note": "Note",
       "notePlaceholder": "Note (optional)",
@@ -632,7 +638,8 @@
         "title": "Set savings goals",
         "body": [
           "Create a goal with a target and a deadline.",
-          "The app shows what you have, what is still needed and how much to save each month."
+          "The app shows what you have, what is still needed and how much to save each month.",
+          "When you add money you can set a maturity date. Once it has passed, the deposit gets a warning label so you can update it: set a new maturity date if you renewed it, or clear the date if you closed it."
         ]
       },
       "invest": {
