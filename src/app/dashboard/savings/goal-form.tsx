@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { FormMessage } from "@/components/budget/form-message";
-import { MoneyInput } from "@/components/budget/money-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +17,7 @@ import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { addGoal, updateGoal } from "./actions";
+import { TargetField } from "./milestones-field";
 
 type GoalFormProps = {
   /** Edit this goal. Without it the form adds a new goal. */
@@ -26,13 +26,13 @@ type GoalFormProps = {
   onDone?: () => void;
 };
 
-/** Add or edit a savings goal: name, target, start date, deadline, icon and color. */
+/** Add or edit a savings goal: name, target or milestones, start date, deadline, icon and color. */
 export function GoalForm({ goal, onDone }: GoalFormProps) {
   const t = useTranslations("savings.goalForm");
   const editing = goal !== undefined;
   const [state, formAction, isPending] = useFormAction<ActionState, FormData>(editing ? updateGoal : addGoal, {});
   const formRef = useRef<HTMLFormElement>(null);
-  // Bumped after each add so the money field (which keeps its own state) clears too.
+  // Bumped after each add so the target field (which keeps its own state) clears too.
   const [resetKey, setResetKey] = useState(0);
   const [startedOn, setStartedOn] = useState(goal?.started_on ?? todayIso());
   // Unique ids so several goal forms on one page don't clash.
@@ -63,10 +63,7 @@ export function GoalForm({ goal, onDone }: GoalFormProps) {
           placeholder={t("namePlaceholder")}
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${idPrefix}-target`}>{t("target")}</Label>
-        <MoneyInput key={resetKey} id={`${idPrefix}-target`} name="target" defaultValue={goal?.target} placeholder="0" required />
-      </div>
+      <TargetField key={resetKey} target={goal?.target} milestones={goal?.milestones} />
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${idPrefix}-started`}>{t("startedOn")}</Label>
         <Input

@@ -1,5 +1,7 @@
 import { daysBetween } from "@/lib/reminders/schedule";
 
+import { fillMilestones, type Milestone, type MilestoneProgress } from "./milestones";
+
 /** Rows as they come from Supabase. Money is whole VND. */
 export type SavingsGoal = {
   id: string;
@@ -10,6 +12,8 @@ export type SavingsGoal = {
   icon: string;
   color: string;
   archived: boolean;
+  /** Empty for a plain goal. Otherwise target is the sum of their amounts. */
+  milestones: Milestone[];
 };
 
 export type SavingsEntry = {
@@ -44,6 +48,8 @@ export type GoalProgress = {
   perMonth: number | null;
   /** True when the deadline has passed and the goal is not reached. */
   overdue: boolean;
+  /** The goal's milestones with the money that reached each one. */
+  milestones: MilestoneProgress[];
   /** Deposits past their maturity date, waiting for the user to update them. */
   maturedCount: number;
   /** Matured deposits first, otherwise in the order given. */
@@ -87,6 +93,7 @@ export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], to
     monthsLeft,
     perMonth,
     overdue,
+    milestones: fillMilestones(goal.milestones, saved, today),
     maturedCount: matured.length,
     entries: [...matured, ...others],
   };
