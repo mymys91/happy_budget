@@ -5,6 +5,7 @@ export type SavingsGoal = {
   id: string;
   name: string;
   target: number;
+  started_on: string; // YYYY-MM-DD
   deadline: string | null; // YYYY-MM-DD
   icon: string;
   color: string;
@@ -35,7 +36,9 @@ export type GoalProgress = {
   /** saved / target, capped between 0 and 1. */
   ratio: number;
   reached: boolean;
-  /** Whole months from today until the deadline (at least 1), or null without a deadline. */
+  /** Months in the whole plan, from the start date to the deadline (at least 1), or null without a deadline. */
+  totalMonths: number | null;
+  /** Months of the plan still ahead, the current one included (at least 1), or null without a deadline. */
   monthsLeft: number | null;
   /** How much to save each month to reach the target by the deadline, or null. */
   perMonth: number | null;
@@ -62,13 +65,14 @@ export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], to
   const matured = own.filter((e) => daysPastMaturity(e, today) > 0);
   const others = own.filter((e) => daysPastMaturity(e, today) === 0);
 
+  let totalMonths: number | null = null;
   let monthsLeft: number | null = null;
   let perMonth: number | null = null;
   let overdue = false;
   if (goal.deadline) {
-    const months = monthsBetween(today, goal.deadline);
     overdue = goal.deadline < today && !reached;
-    monthsLeft = Math.max(months, 1);
+    totalMonths = Math.max(monthsBetween(goal.started_on, goal.deadline), 1);
+    monthsLeft = Math.max(totalMonths - fullMonthsPassed(goal.started_on, today), 1);
     perMonth = reached ? 0 : Math.ceil(remaining / monthsLeft);
   }
 
@@ -79,6 +83,7 @@ export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], to
     remaining,
     ratio: Math.min(Math.max(saved / goal.target, 0), 1),
     reached,
+    totalMonths,
     monthsLeft,
     perMonth,
     overdue,
@@ -92,4 +97,11 @@ export function monthsBetween(from: string, to: string): number {
   const [fy, fm, fd] = from.split("-").map(Number);
   const [ty, tm, td] = to.split("-").map(Number);
   return (ty - fy) * 12 + (tm - fm) + (td > fd ? 1 : 0);
+}
+
+/** Complete months since a start date. 0 while the first month is running or before the start. */
+export function fullMonthsPassed(startedOn: string, today: string): number {
+  const [sy, sm, sd] = startedOn.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  return Math.max((ty - sy) * 12 + (tm - sm) - (td < sd ? 1 : 0), 0);
 }

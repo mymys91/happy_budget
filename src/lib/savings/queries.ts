@@ -9,7 +9,7 @@ export async function loadSavings(): Promise<{ goals: SavingsGoal[]; entries: Sa
   const [goals, entries] = await Promise.all([
     supabase
       .from("savings_goals")
-      .select("id, name, target, deadline, icon, color, archived")
+      .select("id, name, target, started_on, deadline, icon, color, archived")
       .order("archived")
       .order("created_at"),
     supabase

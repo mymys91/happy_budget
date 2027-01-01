@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { addTransaction, type ActionState } from "@/app/dashboard/actions";
@@ -14,6 +14,7 @@ import { encodeLink, parseLink, type LinkOptions } from "@/lib/budget/links";
 import type { Category, CategoryKind } from "@/lib/budget/types";
 import { ASSET_CONFIG } from "@/lib/invest/assets";
 import { companyLabel } from "@/lib/invest/sources";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 const selectClass =
@@ -35,7 +36,7 @@ export function TransactionForm({
   const [link, setLink] = useState("");
   const label = useCategoryLabel();
   const [kind, setKind] = useState<CategoryKind>("expense");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(addTransaction, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(addTransaction, {});
   // Bumped after each successful save to clear the amount and note but keep kind, category and date.
   const [resetKey, setResetKey] = useState(0);
 

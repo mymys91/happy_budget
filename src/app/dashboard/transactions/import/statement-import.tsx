@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { FileUp } from "lucide-react";
@@ -17,6 +17,7 @@ import { monthKeyOf } from "@/lib/budget/month";
 import type { Category } from "@/lib/budget/types";
 import { ACCEPTED_FILES, readStatementFile, type ReadResult } from "@/lib/import/read-file";
 import { expenseKey, parseStatement, type StatementRow } from "@/lib/import/statement";
+import { useActionTransition } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { existingExpenseKeys, importExpenses } from "./actions";
@@ -46,8 +47,8 @@ export function StatementImport({ categories, startDay }: { categories: Category
   const [bulkCategory, setBulkCategory] = useState(defaultCategory);
   const [saved, setSaved] = useState<{ count: number; month: string } | null>(null);
   const [saveError, setSaveError] = useState<Parameters<typeof FormMessage>[0]["state"]>({});
-  const [isReading, startReading] = useTransition();
-  const [isSaving, startSaving] = useTransition();
+  const [isReading, startReading] = useActionTransition();
+  const [isSaving, startSaving] = useActionTransition();
 
   function load(picked: File, pdfPassword?: string) {
     setFile(picked);

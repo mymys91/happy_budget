@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { FormMessage } from "@/components/budget/form-message";
@@ -10,8 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-helpers";
 import { CATEGORY_COLORS } from "@/lib/budget/categories";
+import { todayIso } from "@/lib/budget/month";
 import { GOAL_ICONS } from "@/lib/savings/icons";
+import { addDays } from "@/lib/reminders/schedule";
 import type { SavingsGoal } from "@/lib/savings/progress";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { addGoal, updateGoal } from "./actions";
@@ -23,14 +26,15 @@ type GoalFormProps = {
   onDone?: () => void;
 };
 
-/** Add or edit a savings goal: name, target, deadline, icon and color. */
+/** Add or edit a savings goal: name, target, start date, deadline, icon and color. */
 export function GoalForm({ goal, onDone }: GoalFormProps) {
   const t = useTranslations("savings.goalForm");
   const editing = goal !== undefined;
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(editing ? updateGoal : addGoal, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(editing ? updateGoal : addGoal, {});
   const formRef = useRef<HTMLFormElement>(null);
   // Bumped after each add so the money field (which keeps its own state) clears too.
   const [resetKey, setResetKey] = useState(0);
+  const [startedOn, setStartedOn] = useState(goal?.started_on ?? todayIso());
   // Unique ids so several goal forms on one page don't clash.
   const idPrefix = goal ? `goal-${goal.id}` : "goal-new";
 
@@ -41,6 +45,7 @@ export function GoalForm({ goal, onDone }: GoalFormProps) {
     } else {
       formRef.current?.reset();
       setResetKey((k) => k + 1);
+      setStartedOn(todayIso());
     }
   }, [state, editing, onDone]);
 
@@ -63,8 +68,19 @@ export function GoalForm({ goal, onDone }: GoalFormProps) {
         <MoneyInput key={resetKey} id={`${idPrefix}-target`} name="target" defaultValue={goal?.target} placeholder="0" required />
       </div>
       <div className="flex flex-col gap-2">
+        <Label htmlFor={`${idPrefix}-started`}>{t("startedOn")}</Label>
+        <Input
+          id={`${idPrefix}-started`}
+          name="started_on"
+          type="date"
+          required
+          value={startedOn}
+          onChange={(e) => setStartedOn(e.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
         <Label htmlFor={`${idPrefix}-deadline`}>{t("deadline")}</Label>
-        <Input id={`${idPrefix}-deadline`} name="deadline" type="date" defaultValue={goal?.deadline ?? ""} />
+        <Input id={`${idPrefix}-deadline`} name="deadline" type="date" min={startedOn ? addDays(startedOn, 1) : undefined} defaultValue={goal?.deadline ?? ""} />
       </div>
 
       <fieldset className="flex flex-col gap-2">

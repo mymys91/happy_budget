@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link2, Pencil } from "lucide-react";
 
@@ -15,6 +15,7 @@ import { formatVnd } from "@/lib/budget/money";
 import { ASSET_CONFIG } from "@/lib/invest/assets";
 import { companyLabel } from "@/lib/invest/sources";
 import type { Trade } from "@/lib/invest/types";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { deleteTrade, updateTrade } from "./actions";
@@ -34,7 +35,7 @@ export function TradeRow({ trade: tr }: { trade: Trade }) {
   const h = useTranslations("investments.history");
   const format = useFormatter();
   const [editing, setEditing] = useState(false);
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(updateTrade, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(updateTrade, {});
   const config = ASSET_CONFIG[tr.asset];
   const unit = tr.asset === "crypto" ? tr.company : t(`units.${config.baseUnit}`);
   const linked = Boolean(tr.transaction_id);

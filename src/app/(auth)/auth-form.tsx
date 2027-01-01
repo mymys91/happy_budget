@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -9,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormAction } from "@/lib/use-server-action";
 
 type Mode = "login" | "signup";
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const t = useTranslations("auth");
   const action = mode === "login" ? signIn : signUp;
-  const [state, formAction, isPending] = useActionState<AuthFormState, FormData>(action, {});
+  const [state, formAction, isPending] = useFormAction<AuthFormState, FormData>(action, {});
 
   return (
     <Card className="w-full max-w-md">

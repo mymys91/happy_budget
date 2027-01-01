@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 
 import { addCategory, type ActionState } from "@/app/dashboard/actions";
@@ -8,12 +8,13 @@ import { FormMessage } from "@/components/budget/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormAction } from "@/lib/use-server-action";
 
 import { CategoryStylePicker } from "./style-picker";
 
 export function AddCategoryForm() {
   const t = useTranslations("categories");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(addCategory, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(addCategory, {});
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

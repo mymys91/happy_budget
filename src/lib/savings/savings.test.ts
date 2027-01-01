@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { buildGoalProgress, daysPastMaturity, monthsBetween, type SavingsGoal } from "./progress";
+import { buildGoalProgress, daysPastMaturity, fullMonthsPassed, monthsBetween, type SavingsGoal } from "./progress";
 
-const goal: SavingsGoal = { id: "g", name: "Du lịch", target: 12_000_000, deadline: "2027-06-30", icon: "plane", color: "sky", archived: false };
+const goal: SavingsGoal = { id: "g", name: "Du lịch", target: 12_000_000, started_on: "2026-12-12", deadline: "2027-06-30", icon: "plane", color: "sky", archived: false };
 
 describe("savings progress", () => {
   it("counts months, a started month as a whole one", () => {
@@ -41,6 +41,17 @@ describe("savings progress", () => {
     expect(p.expectedInterest).toBe(500_000);
     expect(p.saved).toBe(9_500_000);
     expect(p.remaining).toBe(2_500_000);
+  });
+
+  it("counts the plan from the start date", () => {
+    const plan = { ...goal, started_on: "2026-12-01", deadline: "2027-12-31" };
+    const on = (today: string) => buildGoalProgress(plan, [], today);
+    expect(on("2026-12-31")).toMatchObject({ totalMonths: 13, monthsLeft: 13 });
+    expect(on("2027-01-01")).toMatchObject({ totalMonths: 13, monthsLeft: 12, perMonth: 1_000_000 });
+    // Not started yet: the months before the start do not count.
+    expect(buildGoalProgress({ ...plan, started_on: "2027-07-01" }, [], "2027-01-01")).toMatchObject({ totalMonths: 6, monthsLeft: 6 });
+    expect(fullMonthsPassed("2026-12-15", "2027-01-14")).toBe(0);
+    expect(fullMonthsPassed("2026-12-15", "2027-01-15")).toBe(1);
   });
 
   it("marks reached and overdue goals", () => {

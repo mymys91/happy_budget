@@ -274,6 +274,7 @@
   "budgetErrors": {
     "invalidAmount": "Vui lòng nhập số tiền lớn hơn 0.",
     "invalidMaturity": "Ngày đáo hạn phải sau ngày gửi.",
+    "invalidDeadline": "Hạn hoàn thành phải sau ngày bắt đầu.",
     "invalidInput": "Thông tin còn thiếu hoặc chưa hợp lệ.",
     "saveFailed": "Chưa lưu được. Vui lòng thử lại."
   },
@@ -293,11 +294,11 @@
     "restore": "Hiện lại",
     "archive": "Ẩn mục tiêu",
     "confirmArchive": "Ẩn mục tiêu này? Số tiền và lịch sử vẫn được giữ lại.",
-    "byDate": "Hạn {date}",
-    "noDeadline": "Không đặt hạn",
+    "fromTo": "Từ {start} đến {date}",
+    "fromNoDeadline": "Từ {start}, không đặt hạn",
     "reached": "Đã đạt mục tiêu! Giỏi quá.",
     "overdue": "Đã quá hạn, còn thiếu {amount}.",
-    "perMonth": "Mỗi tháng để dành {amount} trong {months} tháng là đạt.",
+    "perMonth": "Kế hoạch {total} tháng, còn {months} tháng. Mỗi tháng để dành {amount} là đạt.",
     "history": "Lịch sử ({count})",
     "deleteEntry": "Xóa",
     "confirmDeleteEntry": "Xóa khoản này?",
@@ -323,6 +324,7 @@
       "name": "Tên mục tiêu",
       "namePlaceholder": "Ví dụ: Du lịch hè",
       "target": "Số tiền cần đạt",
+      "startedOn": "Ngày bắt đầu",
       "deadline": "Hạn hoàn thành (không bắt buộc)",
       "icon": "Biểu tượng",
       "color": "Màu",
@@ -637,7 +639,7 @@
       "savings": {
         "title": "Đặt mục tiêu tiết kiệm",
         "body": [
-          "Tạo mục tiêu với số tiền cần đạt và hạn hoàn thành.",
+          "Tạo mục tiêu với số tiền cần đạt, ngày bắt đầu và hạn hoàn thành.",
           "App cho biết đã có bao nhiêu, còn cần bao nhiêu và mỗi tháng nên để dành bao nhiêu.",
           "Khi thêm tiền, bạn có thể nhập ngày đáo hạn. Qua ngày đó, khoản tiết kiệm sẽ có nhãn cảnh báo để bạn cập nhật: nhập ngày đáo hạn mới nếu gửi tiếp, hoặc xóa trống ngày này nếu đã tất toán."
         ]

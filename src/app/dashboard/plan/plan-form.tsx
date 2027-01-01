@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Copy } from "lucide-react";
 
@@ -14,6 +14,7 @@ import { formatVnd } from "@/lib/budget/money";
 import type { MonthKey } from "@/lib/budget/month";
 import { incomeShare } from "@/lib/budget/plan";
 import type { Category } from "@/lib/budget/types";
+import { useActionTransition, useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 const sum = (ids: Category[], amounts: Record<string, number>) => ids.reduce((total, c) => total + (amounts[c.id] ?? 0), 0);
@@ -34,8 +35,8 @@ export function PlanForm({
   canCopyPrevious: boolean;
 }) {
   const t = useTranslations("plan");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(savePlan, {});
-  const [isCopying, startCopy] = useTransition();
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(savePlan, {});
+  const [isCopying, startCopy] = useActionTransition();
   // Live amounts while typing, so totals and "% of income" update before saving.
   const [amounts, setAmounts] = useState<Record<string, number>>(planned);
   const setAmount = (id: string) => (amount: number) => setAmounts((prev) => ({ ...prev, [id]: amount }));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Download } from "lucide-react";
 
@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-helpers";
+import { useFormAction } from "@/lib/use-server-action";
 
 import { changePassword, deleteAccount, updateDisplayName, type PasswordState } from "./actions";
 
 export function DisplayNameForm({ displayName }: { displayName: string }) {
   const t = useTranslations("settings.profile");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(updateDisplayName, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(updateDisplayName, {});
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
@@ -33,7 +34,7 @@ export function DisplayNameForm({ displayName }: { displayName: string }) {
 
 export function PasswordForm() {
   const t = useTranslations("settings.password");
-  const [state, formAction, isPending] = useActionState<PasswordState, FormData>(changePassword, {});
+  const [state, formAction, isPending] = useFormAction<PasswordState, FormData>(changePassword, {});
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export function ExportLinks() {
 
 export function DeleteAccountForm() {
   const t = useTranslations("settings.delete");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(deleteAccount, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(deleteAccount, {});
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
