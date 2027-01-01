@@ -8,7 +8,7 @@ import { parseVndInput } from "@/lib/budget/money";
  * `error` values are translation keys under "budgetErrors".
  */
 export type ActionState = { ok?: boolean; error?: ActionError };
-export type ActionError = "invalidAmount" | "invalidInput" | "saveFailed";
+export type ActionError = "invalidAmount" | "invalidMaturity" | "invalidInput" | "saveFailed";
 
 /** A money field as typed ("1.500.000") -> whole VND greater than 0. */
 export const money = z.string().transform((value, ctx) => {
@@ -56,5 +56,6 @@ export function failed(context: string, error: { message: string; code?: string 
 }
 
 export function invalid(issues: z.core.$ZodIssue[]): ActionState {
-  return { error: issues.some((i) => i.message === "invalidAmount") ? "invalidAmount" : "invalidInput" };
+  const specific = (["invalidAmount", "invalidMaturity"] as const).find((key) => issues.some((i) => i.message === key));
+  return { error: specific ?? "invalidInput" };
 }

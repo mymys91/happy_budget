@@ -1,3 +1,5 @@
+import { daysBetween } from "@/lib/reminders/schedule";
+
 /** Rows as they come from Supabase. Money is whole VND. */
 export type SavingsGoal = {
   id: string;
@@ -16,6 +18,8 @@ export type SavingsEntry = {
   /** Interest the user expects on this deposit. 0 for withdrawals. Never part of the linked expense. */
   expected_interest: number;
   occurred_on: string;
+  /** When the deposit matures (YYYY-MM-DD), if the user set it. */
+  matures_on: string | null;
   note: string | null;
   /** Set when an expense in Income & expenses paid into the goal. */
   transaction_id: string | null;
@@ -37,8 +41,16 @@ export type GoalProgress = {
   perMonth: number | null;
   /** True when the deadline has passed and the goal is not reached. */
   overdue: boolean;
+  /** Deposits past their maturity date, waiting for the user to update them. */
+  maturedCount: number;
+  /** Matured deposits first, otherwise in the order given. */
   entries: SavingsEntry[];
 };
+
+/** Whole days since the deposit matured. 0 when it matures today or later, or has no maturity date. */
+export function daysPastMaturity(entry: Pick<SavingsEntry, "matures_on">, today: string): number {
+  return entry.matures_on ? Math.max(daysBetween(entry.matures_on, today), 0) : 0;
+}
 
 export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], today: string): GoalProgress {
   const own = entries.filter((e) => e.goal_id === goal.id);
@@ -46,6 +58,9 @@ export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], to
   const saved = own.reduce((sum, e) => sum + e.amount, 0) + expectedInterest;
   const remaining = Math.max(goal.target - saved, 0);
   const reached = saved >= goal.target;
+
+  const matured = own.filter((e) => daysPastMaturity(e, today) > 0);
+  const others = own.filter((e) => daysPastMaturity(e, today) === 0);
 
   let monthsLeft: number | null = null;
   let perMonth: number | null = null;
@@ -67,7 +82,8 @@ export function buildGoalProgress(goal: SavingsGoal, entries: SavingsEntry[], to
     monthsLeft,
     perMonth,
     overdue,
-    entries: own,
+    maturedCount: matured.length,
+    entries: [...matured, ...others],
   };
 }
 
