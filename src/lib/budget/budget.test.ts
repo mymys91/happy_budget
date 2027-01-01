@@ -114,11 +114,11 @@ describe("buildMonthReport", () => {
       { category_id: "health", amount: 1_000_000 },
     ],
     [
-      { id: "1", category_id: "salary", amount: 20_000_000, occurred_on: "2026-11-01", note: null },
-      { id: "2", category_id: "food", amount: 2_000_000, occurred_on: "2026-11-02", note: null },
-      { id: "3", category_id: "food", amount: 1_500_000, occurred_on: "2026-11-03", note: null },
-      { id: "4", category_id: "kids", amount: 1_700_000, occurred_on: "2026-11-04", note: null },
-      { id: "5", category_id: "fun", amount: 400_000, occurred_on: "2026-11-05", note: null },
+      { category_id: "salary", amount: 20_000_000 },
+      { category_id: "food", amount: 2_000_000 },
+      { category_id: "food", amount: 1_500_000 },
+      { category_id: "kids", amount: 1_700_000 },
+      { category_id: "fun", amount: 400_000 },
     ],
   );
 

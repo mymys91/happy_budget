@@ -183,11 +183,30 @@
       "linkInvestments": "Đầu tư",
       "linkQuantity": "Số lượng mua",
       "linkUnit": "Đơn vị",
-      "linkInvestHint": "Sẽ ghi thêm một lần mua ở trang Đầu tư với số tiền này."
+      "linkInvestHint": "Sẽ ghi thêm một lần mua ở trang Đầu tư với số tiền này.",
+      "installment": "Trả góp"
     },
     "linkedTo": "→ {target}",
     "importLink": "Nhập sao kê thẻ",
-    "remindersLink": "Chi định kỳ"
+    "remindersLink": "Chi định kỳ",
+    "installmentForm": {
+      "total": "Tổng số tiền",
+      "months": "Số tháng trả góp",
+      "startOn": "Ngày bắt đầu tính vào chi",
+      "notePlaceholder": "Ví dụ: Mua tủ lạnh",
+      "preview": "Mỗi tháng {amount}, từ {start} đến {end}.",
+      "previewLast": "Tháng cuối {amount} để khớp tổng số tiền.",
+      "saved": "Đã chia vào {count} tháng!",
+      "submit": "Chia và lưu"
+    },
+    "installmentDelete": {
+      "title": "Xóa khoản trả góp",
+      "one": "Chỉ tháng này",
+      "onward": "Từ tháng này trở đi",
+      "all": "Tất cả các tháng",
+      "cancel": "Hủy"
+    },
+    "installmentOf": "Trả góp {no}/{count}"
   },
   "statementImport": {
     "title": "Nhập sao kê thẻ tín dụng",
@@ -626,7 +645,8 @@
         "title": "Ghi thu chi mỗi ngày",
         "body": [
           "Mỗi khi có tiền vào hay ra, ghi lại số tiền, danh mục và ngày.",
-          "Nếu khoản chi là để góp vào mục tiêu tiết kiệm hay mua bạc, vàng…, chọn ở ô \"Dành cho\" để app tự cập nhật luôn."
+          "Nếu khoản chi là để góp vào mục tiêu tiết kiệm hay mua bạc, vàng…, chọn ở ô \"Dành cho\" để app tự cập nhật luôn.",
+          "Mua trả góp thì chọn tab \"Trả góp\", nhập tổng số tiền, số tháng và ngày bắt đầu. App tự chia đều vào từng tháng."
         ]
       },
       "review": {

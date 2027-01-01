@@ -4,6 +4,13 @@ import { z } from "zod";
 
 import { failed, invalid, isoDate, money, note, refresh, type ActionState } from "@/lib/action-helpers";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/budget/categories";
+import {
+  INSTALLMENT_DELETE_SCOPES,
+  MAX_INSTALLMENT_MONTHS,
+  MIN_INSTALLMENT_MONTHS,
+  splitInstallments,
+  type InstallmentDeleteScope,
+} from "@/lib/budget/installments";
 import { parseLink } from "@/lib/budget/links";
 import { parseVndInput } from "@/lib/budget/money";
 import { isMonthKey, isStartDay, monthStart, shiftMonth, type MonthKey } from "@/lib/budget/month";
@@ -89,6 +96,84 @@ export async function deleteTransaction(id: string): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.from("transactions").delete().eq("id", id);
   if (error) return failed("deleting transaction", error);
+  refresh();
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Installment expenses
+// ---------------------------------------------------------------------------
+
+const installmentSchema = z.object({
+  categoryId: z.uuid(),
+  total: money,
+  months: z.coerce.number().int().min(MIN_INSTALLMENT_MONTHS).max(MAX_INSTALLMENT_MONTHS),
+  startOn: isoDate,
+  note,
+});
+
+/** Saves one purchase as one expense per month, from the start date on. */
+export async function addInstallments(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = installmentSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return invalid(parsed.error.issues);
+
+  const { categoryId, total, months, startOn, note } = parsed.data;
+  const installments = splitInstallments(total, months, startOn);
+  if (!installments) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const { data: category, error: lookupError } = await supabase
+    .from("categories")
+    .select("id")
+    .eq("id", categoryId)
+    .eq("kind", "expense")
+    .is("deleted_from", null)
+    .maybeSingle();
+  if (lookupError) return failed("checking installment category", lookupError);
+  if (!category) return { error: "invalidInput" };
+
+  // One insert: every month is saved, or nothing is.
+  const installmentId = crypto.randomUUID();
+  const { error } = await supabase.from("transactions").insert(
+    installments.map(({ no, amount, occurredOn }) => ({
+      category_id: categoryId,
+      amount,
+      occurred_on: occurredOn,
+      note,
+      installment_id: installmentId,
+      installment_no: no,
+      installment_count: months,
+    })),
+  );
+  if (error) return failed("adding installments", error);
+
+  refresh();
+  return { ok: true };
+}
+
+/** Deletes one month of an installment expense, that month and the later ones, or all of it. */
+export async function deleteInstallments(id: string, scope: InstallmentDeleteScope): Promise<ActionState> {
+  if (!INSTALLMENT_DELETE_SCOPES.includes(scope)) return { error: "invalidInput" };
+  if (scope === "one") return deleteTransaction(id);
+  if (!z.uuid().safeParse(id).success) return { error: "invalidInput" };
+
+  const supabase = await createClient();
+  const { data: picked, error: lookupError } = await supabase
+    .from("transactions")
+    .select("installment_id, installment_no")
+    .eq("id", id)
+    .not("installment_id", "is", null)
+    .maybeSingle();
+  if (lookupError) return failed("finding installment", lookupError);
+  if (!picked) return { error: "invalidInput" };
+
+  const { error } = await supabase
+    .from("transactions")
+    .delete()
+    .eq("installment_id", picked.installment_id)
+    .gte("installment_no", scope === "all" ? 1 : picked.installment_no);
+  if (error) return failed("deleting installments", error);
+
   refresh();
   return { ok: true };
 }

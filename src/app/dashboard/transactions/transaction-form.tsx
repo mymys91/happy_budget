@@ -17,17 +17,18 @@ import { companyLabel } from "@/lib/invest/sources";
 import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
-const selectClass =
+export const selectClass =
   "h-11 w-full rounded-xl border border-border bg-card px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
+/** Logs one income or expense. The tabs above it (entry-form.tsx) choose which. */
 export function TransactionForm({
-  income,
-  expense,
+  kind,
+  categories,
   defaultDate,
   linkOptions,
 }: {
-  income: Category[];
-  expense: Category[];
+  kind: CategoryKind;
+  categories: Category[];
   defaultDate: string;
   linkOptions: LinkOptions;
 }) {
@@ -35,7 +36,6 @@ export function TransactionForm({
   const inv = useTranslations("investments");
   const [link, setLink] = useState("");
   const label = useCategoryLabel();
-  const [kind, setKind] = useState<CategoryKind>("expense");
   const [state, formAction, isPending] = useFormAction<ActionState, FormData>(addTransaction, {});
   // Bumped after each successful save to clear the amount and note but keep kind, category and date.
   const [resetKey, setResetKey] = useState(0);
@@ -47,31 +47,12 @@ export function TransactionForm({
     }
   }, [state]);
 
-  const options = kind === "income" ? income : expense;
   const canLink = kind === "expense" && (linkOptions.goals.length > 0 || linkOptions.holdings.length > 0);
   const target = canLink ? parseLink(link) : "none";
   const investAsset = target && target !== "none" && target.kind === "invest" ? target.asset : null;
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={t("kind")} className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
-        {(["expense", "income"] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={kind === k}
-            onClick={() => setKind(k)}
-            className={cn(
-              "cursor-pointer rounded-full py-2 text-sm font-semibold transition-colors",
-              kind === k ? "bg-card shadow-sm" : "text-muted-foreground",
-            )}
-          >
-            {t(k)}
-          </button>
-        ))}
-      </div>
-
       <div className="flex flex-col gap-2">
         <Label htmlFor="categoryId">{t("category")}</Label>
         <select
@@ -81,7 +62,7 @@ export function TransactionForm({
           required
           className={selectClass}
         >
-          {options.map((c) => (
+          {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {label(c)}
             </option>
@@ -166,7 +147,7 @@ export function TransactionForm({
 
       <FormMessage state={state} success={t("saved")} />
 
-      <Button type="submit" size="lg" disabled={isPending || options.length === 0}>
+      <Button type="submit" size="lg" disabled={isPending || categories.length === 0}>
         {isPending ? t("saving") : t("submit")}
       </Button>
     </form>
