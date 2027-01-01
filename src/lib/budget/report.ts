@@ -43,7 +43,7 @@ const STATUS_ORDER: Record<CategoryStatus, number> = { over: 0, noPlan: 1, warni
 export function buildMonthReport(
   categories: Category[],
   plans: MonthlyPlan[],
-  transactions: Transaction[],
+  transactions: Pick<Transaction, "category_id" | "amount">[],
 ): MonthReport {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const plannedBy = sumBy(plans, (p) => p.category_id);

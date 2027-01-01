@@ -183,11 +183,30 @@
       "linkInvestments": "Investments",
       "linkQuantity": "Quantity bought",
       "linkUnit": "Unit",
-      "linkInvestHint": "A buy with this amount is added on the Investments page."
+      "linkInvestHint": "A buy with this amount is added on the Investments page.",
+      "installment": "Installments"
     },
     "linkedTo": "→ {target}",
     "importLink": "Import card statement",
-    "remindersLink": "Recurring"
+    "remindersLink": "Recurring",
+    "installmentForm": {
+      "total": "Total amount",
+      "months": "Number of months",
+      "startOn": "First month counted from",
+      "notePlaceholder": "e.g. New fridge",
+      "preview": "{amount} a month, from {start} to {end}.",
+      "previewLast": "{amount} in the last month, so it adds up to the total.",
+      "saved": "Split over {count} months!",
+      "submit": "Split and save"
+    },
+    "installmentDelete": {
+      "title": "Delete installments",
+      "one": "Only this month",
+      "onward": "This and later months",
+      "all": "All months",
+      "cancel": "Cancel"
+    },
+    "installmentOf": "Installment {no}/{count}"
   },
   "statementImport": {
     "title": "Import card statement",
@@ -626,7 +645,8 @@
         "title": "Log income and expenses",
         "body": [
           "Whenever money comes in or goes out, note the amount, category and date.",
-          "If an expense pays into a savings goal or buys silver, gold…, pick it under \"Pays for\" and the app updates that too."
+          "If an expense pays into a savings goal or buys silver, gold…, pick it under \"Pays for\" and the app updates that too.",
+          "Paying in installments? Use the \"Installments\" tab: enter the total, the number of months and the start date, and the app splits it evenly across the months."
         ]
       },
       "review": {

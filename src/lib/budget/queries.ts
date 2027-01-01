@@ -40,7 +40,7 @@ export async function loadTransactions(month: MonthKey, startDay: number): Promi
   const { start, end } = periodRange(month, startDay);
   const { data, error } = await supabase
     .from("transactions")
-    .select("id, category_id, amount, occurred_on, note")
+    .select("id, category_id, amount, occurred_on, note, installment_id, installment_no, installment_count")
     .gte("occurred_on", start)
     .lt("occurred_on", end)
     .order("occurred_on", { ascending: false })

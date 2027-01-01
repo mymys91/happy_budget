@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { CalendarClock, FileUp, Link2 } from "lucide-react";
+import { CalendarClock, CalendarRange, FileUp, Link2 } from "lucide-react";
 
 import { CategoryIcon } from "@/components/budget/category-badge";
 import { CategoryLabel } from "@/components/budget/category-label";
@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils";
 
 import { PageHeader } from "../page-header";
 import { DeleteTransactionButton } from "./delete-button";
-import { TransactionForm } from "./transaction-form";
+import { DeleteInstallmentButton } from "./delete-installment-button";
+import { EntryForm } from "./entry-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("transactions");
@@ -67,7 +68,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <CardTitle>{t("addTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <TransactionForm
+            <EntryForm
               key={month}
               income={activeOfKind(categories, "income")}
               expense={activeOfKind(categories, "expense")}
@@ -97,11 +98,17 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                         if (!category) return null;
                         const isIncome = category.kind === "income";
                         return (
-                          <li key={tx.id} className="flex items-center gap-3 py-2.5">
+                          <li key={tx.id} className="flex flex-wrap items-center gap-x-3 py-2.5">
                             <CategoryIcon category={category} />
                             <div className="min-w-0 flex-1">
                               <CategoryLabel category={category} className="block truncate text-sm font-semibold" />
                               {tx.note && <p className="truncate text-xs text-muted-foreground">{tx.note}</p>}
+                              {tx.installment_id && (
+                                <p className="flex items-center gap-1 truncate text-xs font-medium text-primary">
+                                  <CalendarRange className="size-3.5 shrink-0" />
+                                  {t("installmentOf", { no: tx.installment_no!, count: tx.installment_count! })}
+                                </p>
+                              )}
                               {links.has(tx.id) && (
                                 <p className="flex items-center gap-1 truncate text-xs font-medium text-primary">
                                   <Link2 className="size-3.5 shrink-0" />
@@ -113,7 +120,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                               {isIncome ? "+" : "−"}
                               {formatVnd(tx.amount)}
                             </span>
-                            <DeleteTransactionButton id={tx.id} />
+                            {tx.installment_id ? <DeleteInstallmentButton id={tx.id} /> : <DeleteTransactionButton id={tx.id} />}
                           </li>
                         );
                       })}

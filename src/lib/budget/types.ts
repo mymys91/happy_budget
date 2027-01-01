@@ -21,6 +21,10 @@ export type Transaction = {
   amount: number;
   occurred_on: string; // YYYY-MM-DD
   note: string | null;
+  /** Shared by every month of one installment expense; null for a normal entry. */
+  installment_id: string | null;
+  installment_no: number | null;
+  installment_count: number | null;
 };
 
 export type MonthlyPlan = {
