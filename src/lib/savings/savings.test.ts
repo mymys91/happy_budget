@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildGoalProgress, daysPastMaturity, fullMonthsPassed, monthsBetween, type SavingsGoal } from "./progress";
 
-const goal: SavingsGoal = { id: "g", name: "Du lịch", target: 12_000_000, started_on: "2026-12-12", deadline: "2027-06-30", icon: "plane", color: "sky", archived: false };
+const goal: SavingsGoal = { id: "g", name: "Du lịch", target: 12_000_000, started_on: "2026-12-12", deadline: "2027-06-30", icon: "plane", color: "sky", archived: false, milestones: [] };
 
 describe("savings progress", () => {
   it("counts months, a started month as a whole one", () => {

@@ -342,7 +342,6 @@
     "goalForm": {
       "name": "Tên mục tiêu",
       "namePlaceholder": "Ví dụ: Du lịch hè",
-      "target": "Số tiền cần đạt",
       "startedOn": "Ngày bắt đầu",
       "deadline": "Hạn hoàn thành (không bắt buộc)",
       "icon": "Biểu tượng",
@@ -360,7 +359,70 @@
     "saved": "Đã có",
     "target": "Mục tiêu ({percent}%)",
     "stillNeeded": "Còn cần",
-    "totalNeeded": "Còn cần để đạt"
+    "totalNeeded": "Còn cần để đạt",
+    "toolsTitle": "Gộp, xuất và nhập",
+    "export": "Xuất Excel",
+    "milestones": {
+      "target": "Số tiền cần đạt",
+      "split": "Chia thành nhiều cột mốc",
+      "title": "Các cột mốc",
+      "hint": "Nhập số tiền riêng của từng mốc. Tiền đủ mốc này sẽ tự chảy sang mốc kế tiếp.",
+      "unnamed": "Cột mốc {number}",
+      "namePlaceholder": "Tên (không bắt buộc), ví dụ: Tiền cọc",
+      "nameLabel": "Tên cột mốc {number}",
+      "amountLabel": "Số tiền cột mốc {number}",
+      "deadline": "Hạn của mốc (không bắt buộc)",
+      "add": "Thêm cột mốc",
+      "remove": "Xóa cột mốc {number}",
+      "moveUp": "Đưa cột mốc {number} lên",
+      "moveDown": "Đưa cột mốc {number} xuống",
+      "total": "Tổng {amount}",
+      "totalUpTo": "Cộng dồn đến mốc này {amount}",
+      "stillNeeded": "Còn cần {amount}",
+      "byDate": "Hạn {date}",
+      "overdueSince": "Quá hạn {date}",
+      "status": {
+        "done": "Đã đạt",
+        "current": "Đang để dành",
+        "next": "Sắp tới"
+      }
+    },
+    "renew": {
+      "title": "Sổ đã đáo hạn",
+      "interestReceived": "Lãi thực nhận",
+      "interestReceivedHint": "Lãi được lưu thành một khoản riêng trong mục tiêu. Tiền gốc và lãi tiếp tục cộng vào cột mốc kế tiếp, không tính vào Thu chi.",
+      "nextTerm": "Kỳ gửi tiếp theo (để trống nếu không gửi tiếp)",
+      "interestNote": "Lãi tiết kiệm",
+      "interestNoteFor": "Lãi: {note}"
+    },
+    "merge": {
+      "open": "Gộp mục tiêu",
+      "hint": "Chọn các mục tiêu theo thứ tự cột mốc. Mỗi mục tiêu thành một cột mốc, các khoản đã góp được chuyển sang mục tiêu mới.",
+      "name": "Tên mục tiêu mới",
+      "confirm": "Gộp các mục tiêu này? Các mục tiêu cũ sẽ được thay bằng mục tiêu mới và không tách lại được. Bạn nên xuất Excel trước để có bản lưu.",
+      "submit": "Gộp",
+      "merging": "Đang gộp...",
+      "cancel": "Hủy",
+      "done": "Đã gộp mục tiêu!"
+    },
+    "importGoals": {
+      "open": "Nhập Excel",
+      "hint": "Các mục tiêu được chọn sẽ thêm thành mục tiêu mới. Mục tiêu đang có không bị thay đổi.",
+      "summary": "{target}, {milestones} cột mốc, {entries} khoản tiền",
+      "exists": "Đã có mục tiêu cùng tên",
+      "submit": "Nhập {count} mục tiêu",
+      "saving": "Đang lưu...",
+      "cancel": "Hủy",
+      "done": "Đã nhập mục tiêu!",
+      "problem": "Trang \"{sheet}\", dòng {row}, cột \"{column}\"",
+      "moreProblems": "và {count} ô khác",
+      "errors": {
+        "unreadable": "Không đọc được file này. Vui lòng chọn file Excel (.xlsx).",
+        "notSavingsFile": "File này không đúng mẫu. Hãy bấm Xuất Excel để lấy file mẫu.",
+        "noGoals": "File chưa có mục tiêu nào.",
+        "badCells": "Có ô bị thiếu hoặc không hợp lệ. Sửa các ô này rồi chọn lại file:"
+      }
+    }
   },
   "investments": {
     "title": "Đầu tư",
@@ -661,7 +723,9 @@
         "body": [
           "Tạo mục tiêu với số tiền cần đạt, ngày bắt đầu và hạn hoàn thành.",
           "App cho biết đã có bao nhiêu, còn cần bao nhiêu và mỗi tháng nên để dành bao nhiêu.",
-          "Khi thêm tiền, bạn có thể nhập ngày đáo hạn. Qua ngày đó, khoản tiết kiệm sẽ có nhãn cảnh báo để bạn cập nhật: nhập ngày đáo hạn mới nếu gửi tiếp, hoặc xóa trống ngày này nếu đã tất toán."
+          "Bấm \"Chia thành nhiều cột mốc\" để chia mục tiêu thành từng chặng. Tiền đủ mốc này sẽ tự chảy sang mốc kế tiếp.",
+          "Khi thêm tiền, bạn có thể nhập ngày đáo hạn. Qua ngày đó, bấm vào nhãn cảnh báo để lưu lãi thực nhận và nhập kỳ gửi tiếp theo.",
+          "Có thể gộp nhiều mục tiêu thành một mục tiêu nhiều cột mốc, và xuất hoặc nhập mục tiêu bằng file Excel."
         ]
       },
       "invest": {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link2, Pencil, TriangleAlert } from "lucide-react";
 
@@ -18,12 +18,15 @@ import { cn } from "@/lib/utils";
 import { deleteSavingsEntry, updateSavingsEntry } from "./actions";
 import { ExpectedInterestField } from "./expected-interest-field";
 import { MaturityField } from "./maturity-field";
+import { RenewForm } from "./renew-form";
 
-/** One line of a goal's history, with an inline form to fix it. A matured deposit gets a warning label that opens the form. */
+/** One line of a goal's history, with an inline form to fix it. A matured deposit gets a warning label that opens the renewal form. */
 export function SavingsEntryRow({ entry, today }: { entry: SavingsEntry; today: string }) {
   const t = useTranslations("savings");
   const format = useFormatter();
   const [editing, setEditing] = useState(false);
+  const [renewing, setRenewing] = useState(false);
+  const stopRenewing = useCallback(() => setRenewing(false), []);
   const [occurredOn, setOccurredOn] = useState(entry.occurred_on);
   const [state, formAction, isPending] = useFormAction<ActionState, FormData>(updateSavingsEntry, {});
   const isIn = entry.amount > 0;
@@ -70,6 +73,14 @@ export function SavingsEntryRow({ entry, today }: { entry: SavingsEntry; today: 
     );
   }
 
+  if (renewing && entry.matures_on) {
+    return (
+      <li className="py-2">
+        <RenewForm entry={entry} maturedOn={entry.matures_on} onDone={stopRenewing} />
+      </li>
+    );
+  }
+
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-sm">
       <span className="w-12 shrink-0 text-xs text-muted-foreground">
@@ -111,7 +122,7 @@ export function SavingsEntryRow({ entry, today }: { entry: SavingsEntry; today: 
           {daysPast > 0 && (
             <button
               type="button"
-              onClick={startEditing}
+              onClick={() => setRenewing(true)}
               className="flex items-center gap-1 rounded-xl bg-destructive/10 px-2 py-1 text-left font-semibold text-destructive hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <TriangleAlert className="size-3.5 shrink-0" />

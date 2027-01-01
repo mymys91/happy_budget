@@ -342,7 +342,6 @@
     "goalForm": {
       "name": "Goal name",
       "namePlaceholder": "e.g. Summer trip",
-      "target": "Target amount",
       "startedOn": "Start date",
       "deadline": "Target date (optional)",
       "icon": "Icon",
@@ -360,7 +359,70 @@
     "saved": "Saved",
     "target": "Target ({percent}%)",
     "stillNeeded": "Still needed",
-    "totalNeeded": "Still needed"
+    "totalNeeded": "Still needed",
+    "toolsTitle": "Merge, export and import",
+    "export": "Export to Excel",
+    "milestones": {
+      "target": "Target amount",
+      "split": "Split into milestones",
+      "title": "Milestones",
+      "hint": "Enter the amount of each milestone on its own. Once one is full, money flows into the next.",
+      "unnamed": "Milestone {number}",
+      "namePlaceholder": "Name (optional), e.g. Down payment",
+      "nameLabel": "Name of milestone {number}",
+      "amountLabel": "Amount of milestone {number}",
+      "deadline": "Milestone date (optional)",
+      "add": "Add milestone",
+      "remove": "Delete milestone {number}",
+      "moveUp": "Move milestone {number} up",
+      "moveDown": "Move milestone {number} down",
+      "total": "Total {amount}",
+      "totalUpTo": "Running total {amount}",
+      "stillNeeded": "{amount} to go",
+      "byDate": "Due {date}",
+      "overdueSince": "Overdue since {date}",
+      "status": {
+        "done": "Reached",
+        "current": "Saving now",
+        "next": "Coming up"
+      }
+    },
+    "renew": {
+      "title": "This deposit has matured",
+      "interestReceived": "Interest received",
+      "interestReceivedHint": "Saved as its own entry in this goal. The deposit and its interest keep counting toward the next milestone, not toward Income & expenses.",
+      "nextTerm": "Next term (leave empty if you are not renewing)",
+      "interestNote": "Savings interest",
+      "interestNoteFor": "Interest: {note}"
+    },
+    "merge": {
+      "open": "Merge goals",
+      "hint": "Pick the goals in milestone order. Each becomes a milestone, and its entries move to the new goal.",
+      "name": "Name of the new goal",
+      "confirm": "Merge these goals? The new goal replaces them and this cannot be undone. Export to Excel first if you want a copy.",
+      "submit": "Merge",
+      "merging": "Merging...",
+      "cancel": "Cancel",
+      "done": "Goals merged!"
+    },
+    "importGoals": {
+      "open": "Import from Excel",
+      "hint": "Ticked goals are added as new goals. Your current goals do not change.",
+      "summary": "{target}, {milestones, plural, =1 {1 milestone} other {# milestones}}, {entries, plural, =1 {1 entry} other {# entries}}",
+      "exists": "You already have a goal with this name",
+      "submit": "{count, plural, =1 {Import 1 goal} other {Import # goals}}",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "done": "Goals imported!",
+      "problem": "Sheet \"{sheet}\", row {row}, column \"{column}\"",
+      "moreProblems": "and {count} more",
+      "errors": {
+        "unreadable": "This file could not be read. Please choose an Excel file (.xlsx).",
+        "notSavingsFile": "This file does not have the right sheets. Use Export to Excel to get one to start from.",
+        "noGoals": "There are no goals in this file.",
+        "badCells": "Some cells are missing or not valid. Fix them and choose the file again:"
+      }
+    }
   },
   "investments": {
     "title": "Investments",
@@ -661,7 +723,9 @@
         "body": [
           "Create a goal with a target, a start date and a deadline.",
           "The app shows what you have, what is still needed and how much to save each month.",
-          "When you add money you can set a maturity date. Once it has passed, the deposit gets a warning label so you can update it: set a new maturity date if you renewed it, or clear the date if you closed it."
+          "Use \"Split into milestones\" to divide a goal into steps. Once one is full, money flows into the next.",
+          "When you add money you can set a maturity date. Once it has passed, tap the warning label to save the interest received and enter the next term.",
+          "You can merge goals into one goal with milestones, and export or import goals as an Excel file."
         ]
       },
       "invest": {
