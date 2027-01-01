@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { FormMessage } from "@/components/budget/form-message";
@@ -13,6 +13,7 @@ import { formatVnd, parseVndInput } from "@/lib/budget/money";
 import { ASSET_CONFIG, ASSETS, type Asset, type QuantityUnit } from "@/lib/invest/assets";
 import { SILVER_COMPANIES } from "@/lib/invest/sources";
 import { parseQuantityInput } from "@/lib/invest/units";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { addTrade } from "./actions";
@@ -40,7 +41,7 @@ export function TradeForm({ today, known }: { today: string; known: KnownNames }
   const [unit, setUnit] = useState<QuantityUnit>(ASSET_CONFIG.silver.units[0]);
   const [quantity, setQuantity] = useState("");
   const [priceText, setPriceText] = useState("");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(addTrade, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(addTrade, {});
   const [resetKey, setResetKey] = useState(0);
   const config = ASSET_CONFIG[asset];
 

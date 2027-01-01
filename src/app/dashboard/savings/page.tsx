@@ -102,6 +102,7 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
   const t = await getTranslations("savings");
   const format = await getFormatter();
   const Icon = goalIcon(p.goal.icon);
+  const formatDate = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00`), { day: "numeric", month: "numeric", year: "numeric" });
 
   const heading = (
     <>
@@ -112,14 +113,8 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
         <CardTitle className="break-words">{p.goal.name}</CardTitle>
         <CardDescription>
           {p.goal.deadline
-            ? t("byDate", {
-                date: format.dateTime(new Date(`${p.goal.deadline}T00:00:00`), {
-                  day: "numeric",
-                  month: "numeric",
-                  year: "numeric",
-                }),
-              })
-            : t("noDeadline")}
+            ? t("fromTo", { start: formatDate(p.goal.started_on), date: formatDate(p.goal.deadline) })
+            : t("fromNoDeadline", { start: formatDate(p.goal.started_on) })}
         </CardDescription>
         {p.maturedCount > 0 && (
           <p className="mt-1 inline-flex items-center gap-1 rounded-xl bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
@@ -165,6 +160,7 @@ async function GoalCard({ progress: p, today }: { progress: GoalProgress; today:
             t("perMonth", {
               amount: formatVnd(p.perMonth),
               months: p.monthsLeft ?? 1,
+              total: p.totalMonths ?? 1,
             })
           ) : null}
         </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-helpers";
 import type { Asset } from "@/lib/invest/assets";
+import { useFormAction } from "@/lib/use-server-action";
 
 import { setHoldingPrice } from "./actions";
 
@@ -17,7 +18,7 @@ import { setHoldingPrice } from "./actions";
 export function PriceForm({ asset, company, unit, current }: { asset: Asset; company: string; unit: string; current: number | null }) {
   const t = useTranslations("investments.holding");
   const [open, setOpen] = useState(false);
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(setHoldingPrice, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(setHoldingPrice, {});
   const id = `price-${asset}-${company}`;
 
   useEffect(() => {

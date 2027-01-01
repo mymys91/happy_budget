@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff, Pencil } from "lucide-react";
 
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action-helpers";
 import type { Category } from "@/lib/budget/types";
+import { useActionTransition } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { CategoryStylePicker } from "./style-picker";
@@ -22,7 +23,7 @@ export function CategoryRow({ category }: { category: Category }) {
   const label = useCategoryLabel();
   const [editing, setEditing] = useState(false);
   const [state, setState] = useState<ActionState>({});
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const currentLabel = label(category);
 
   function save(form: HTMLFormElement) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Minus, Plus } from "lucide-react";
 
@@ -9,6 +9,7 @@ import { MoneyInput } from "@/components/budget/money-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action-helpers";
+import { useFormAction } from "@/lib/use-server-action";
 
 import { addSavingsEntry } from "./actions";
 import { ExpectedInterestField } from "./expected-interest-field";
@@ -19,7 +20,7 @@ export function SavingsEntryForm({ goalId, today }: { goalId: string; today: str
   const t = useTranslations("savings.entry");
   const [direction, setDirection] = useState<"in" | "out" | null>(null);
   const [occurredOn, setOccurredOn] = useState(today);
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(addSavingsEntry, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(addSavingsEntry, {});
 
   useEffect(() => {
     if (!state.ok) return;

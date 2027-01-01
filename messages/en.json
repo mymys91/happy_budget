@@ -274,6 +274,7 @@
   "budgetErrors": {
     "invalidAmount": "Please enter an amount greater than 0.",
     "invalidMaturity": "The maturity date must be after the deposit date.",
+    "invalidDeadline": "The target date must be after the start date.",
     "invalidInput": "Some information is missing or not valid.",
     "saveFailed": "Could not save. Please try again."
   },
@@ -293,11 +294,11 @@
     "restore": "Show again",
     "archive": "Hide goal",
     "confirmArchive": "Hide this goal? Its money and history are kept.",
-    "byDate": "Target date {date}",
-    "noDeadline": "No target date",
+    "fromTo": "From {start} to {date}",
+    "fromNoDeadline": "From {start}, no target date",
     "reached": "Goal reached! Well done.",
     "overdue": "Target date passed, {amount} still to go.",
-    "perMonth": "Save {amount} a month for {months} months to get there.",
+    "perMonth": "{total, plural, =1 {1-month plan} other {#-month plan}}, {months, plural, =1 {1 month} other {# months}} left. Save {amount} a month to get there.",
     "history": "History ({count})",
     "deleteEntry": "Delete",
     "confirmDeleteEntry": "Delete this entry?",
@@ -323,6 +324,7 @@
       "name": "Goal name",
       "namePlaceholder": "e.g. Summer trip",
       "target": "Target amount",
+      "startedOn": "Start date",
       "deadline": "Target date (optional)",
       "icon": "Icon",
       "color": "Color",
@@ -637,7 +639,7 @@
       "savings": {
         "title": "Set savings goals",
         "body": [
-          "Create a goal with a target and a deadline.",
+          "Create a goal with a target, a start date and a deadline.",
           "The app shows what you have, what is still needed and how much to save each month.",
           "When you add money you can set a maturity date. Once it has passed, the deposit gets a warning label so you can update it: set a new maturity date if you renewed it, or clear the date if you closed it."
         ]

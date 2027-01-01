@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, Pencil } from "lucide-react";
 
@@ -17,6 +17,7 @@ import { formatVnd } from "@/lib/budget/money";
 import type { Category } from "@/lib/budget/types";
 import { reminderIcon } from "@/lib/reminders/icons";
 import { dueStatus, nextDueAfter, type DueStatus, type Reminder } from "@/lib/reminders/schedule";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { completeReminder, deleteReminder } from "./actions";
@@ -100,7 +101,7 @@ function DoneForm({ reminder, categories, today, onDone }: { reminder: Reminder;
   const t = useTranslations("reminders.doneForm");
   const format = useFormatter();
   const label = useCategoryLabel();
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(completeReminder, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(completeReminder, {});
   const [doneOn, setDoneOn] = useState(today);
   const [logExpense, setLogExpense] = useState(reminder.amount !== null && reminder.category_id !== null);
   const idPrefix = `done-${reminder.id}`;

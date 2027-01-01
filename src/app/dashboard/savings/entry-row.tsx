@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link2, Pencil, TriangleAlert } from "lucide-react";
 
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action-helpers";
 import { formatVnd } from "@/lib/budget/money";
 import { daysPastMaturity, type SavingsEntry } from "@/lib/savings/progress";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { deleteSavingsEntry, updateSavingsEntry } from "./actions";
@@ -24,7 +25,7 @@ export function SavingsEntryRow({ entry, today }: { entry: SavingsEntry; today: 
   const format = useFormatter();
   const [editing, setEditing] = useState(false);
   const [occurredOn, setOccurredOn] = useState(entry.occurred_on);
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(updateSavingsEntry, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(updateSavingsEntry, {});
   const isIn = entry.amount > 0;
   const daysPast = daysPastMaturity(entry, today);
 

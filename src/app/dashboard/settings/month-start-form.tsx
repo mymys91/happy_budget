@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { saveMonthStartDay, type ActionState } from "@/app/dashboard/actions";
@@ -8,12 +8,13 @@ import { FormMessage } from "@/components/budget/form-message";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MAX_START_DAY, MIN_START_DAY } from "@/lib/budget/month";
+import { useFormAction } from "@/lib/use-server-action";
 
 const DAYS = Array.from({ length: MAX_START_DAY - MIN_START_DAY + 1 }, (_, i) => MIN_START_DAY + i);
 
 export function MonthStartForm({ startDay }: { startDay: number }) {
   const t = useTranslations("settings.monthStart");
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(saveMonthStartDay, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(saveMonthStartDay, {});
   const [day, setDay] = useState(startDay);
   const lastDay = day === 1 ? null : day - 1;
 

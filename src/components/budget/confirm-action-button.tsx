@@ -1,9 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useActionTransition } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 // Icons are chosen by name: server pages cannot pass components (functions) to client components.
@@ -24,7 +24,7 @@ export function ConfirmActionButton({
   icon: keyof typeof ICONS;
   className?: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const Icon = ICONS[icon];
 
   return (

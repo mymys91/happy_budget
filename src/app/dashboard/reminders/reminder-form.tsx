@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { useCategoryLabel } from "@/components/budget/category-badge";
@@ -14,6 +14,7 @@ import { CATEGORY_COLORS } from "@/lib/budget/categories";
 import type { Category } from "@/lib/budget/types";
 import { REMINDER_ICONS } from "@/lib/reminders/icons";
 import { INTERVAL_UNITS, type Reminder } from "@/lib/reminders/schedule";
+import { useFormAction } from "@/lib/use-server-action";
 import { cn } from "@/lib/utils";
 
 import { addReminder, updateReminder } from "./actions";
@@ -35,7 +36,7 @@ export function ReminderForm({ categories, reminder, onDone }: ReminderFormProps
   const t = useTranslations("reminders.form");
   const label = useCategoryLabel();
   const editing = reminder !== undefined;
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(editing ? updateReminder : addReminder, {});
+  const [state, formAction, isPending] = useFormAction<ActionState, FormData>(editing ? updateReminder : addReminder, {});
   const formRef = useRef<HTMLFormElement>(null);
   // Bumped after each add so the money field (which keeps its own state) clears too.
   const [resetKey, setResetKey] = useState(0);

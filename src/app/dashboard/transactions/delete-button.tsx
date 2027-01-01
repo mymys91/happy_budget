@@ -1,15 +1,15 @@
 "use client";
 
-import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 
 import { deleteTransaction } from "@/app/dashboard/actions";
 import { Button } from "@/components/ui/button";
+import { useActionTransition } from "@/lib/use-server-action";
 
 export function DeleteTransactionButton({ id }: { id: string }) {
   const t = useTranslations("transactions");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
 
   return (
     <Button

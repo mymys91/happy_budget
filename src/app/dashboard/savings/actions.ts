@@ -9,13 +9,21 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Savings goals. Row Level Security and the database foreign keys keep every row the user's own. */
 
-const goalSchema = z.object({
+const goalFields = z.object({
   name: z.string().trim().min(1).max(60),
   target: money,
+  started_on: isoDate,
   deadline: z.union([isoDate, z.literal("")]).transform((v) => v || null),
   icon: z.string().refine((v) => v in GOAL_ICONS),
   color: z.string().refine((v) => v in CATEGORY_COLORS),
 });
+
+const deadlineAfterStart = [
+  (g: { started_on: string; deadline: string | null }) => g.deadline === null || g.deadline > g.started_on,
+  { message: "invalidDeadline" },
+] as const;
+
+const goalSchema = goalFields.refine(...deadlineAfterStart);
 
 export async function addGoal(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = goalSchema.safeParse(Object.fromEntries(formData));
@@ -29,9 +37,9 @@ export async function addGoal(_prev: ActionState, formData: FormData): Promise<A
   return { ok: true };
 }
 
-const goalEditSchema = goalSchema.extend({ goalId: z.uuid() });
+const goalEditSchema = goalFields.extend({ goalId: z.uuid() }).refine(...deadlineAfterStart);
 
-/** Changes a goal's name, target, deadline, icon or color. Its saved money is untouched. */
+/** Changes a goal's name, target, start date, deadline, icon or color. Its saved money is untouched. */
 export async function updateGoal(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = goalEditSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error.issues);
