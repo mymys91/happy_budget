@@ -44,7 +44,7 @@ export default async function SavingsPage() {
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}>
         {active.length > 0 && (
-          <div className="flex gap-6 text-left sm:text-right">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-left sm:text-right">
             <div>
               <p className="text-xs font-medium text-muted-foreground">{t("totalSaved")}</p>
               <p className="text-2xl font-bold tabular-nums text-secondary-foreground">{formatVnd(totalSaved)}</p>
